@@ -92,84 +92,35 @@
 .ornament[data-shape="gift"] .ornament-face{background:linear-gradient(90deg,transparent 42%,#f8df9c 42% 58%,transparent 58%),linear-gradient(0deg,transparent 42%,#f8df9c 42% 58%,transparent 58%),linear-gradient(145deg,#d85c68,#8d263f) !important;}
 
 
-/* Ornament-only visual refinement. Deliberately leaves the page layout and ornament positions untouched. */
+/* Fix ornament photo filling: image must occupy the entire ornament face on mobile browsers */
+.ornament-face{position:absolute;overflow:hidden;isolation:isolate}
+.ornament-face img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+  object-fit:cover!important;
+  object-position:50% 50%!important;
+  margin:0!important;
+  padding:0!important;
+  vertical-align:top!important;
+}
+.ornament.photo .ornament-face img{border:2px solid #fff7!important}
+.ornament.note .ornament-face img{border-radius:inherit!important}
+.ornament.heart .ornament-face img,
+.ornament.star .ornament-face img{clip-path:inherit!important}
 @media(max-width:600px){
-  .ornament{filter:drop-shadow(0 3px 4px #0007)}
-  .ornament:before{
-    width:1.5px;height:12px;
-    background:linear-gradient(90deg,#9b783e,#fff1bf 48%,#b28a48);
-    box-shadow:0 0 4px #ffe6a1;
-  }
-  .ornament:after{
-    width:12px;height:8px;top:0;
-    border:1px solid #f8e4aa;border-radius:4px 4px 2px 2px;
-    background:linear-gradient(90deg,#8f6a35 0%,#fff0b8 35%,#c39a52 68%,#fff1c5 100%);
-    box-shadow:inset 0 1px 2px #fff9,0 2px 3px #0006;
-  }
-  .ornament-face{
-    border:2px solid #f7df9c;
-    box-shadow:inset 0 0 0 1px #fff9,inset -4px -5px 8px #62402d44,
-      inset 2px 2px 6px #fff9,0 0 10px #ffe29b66,0 4px 8px #0007;
-  }
-  .ornament-face:before{
-    content:"";position:absolute;inset:2px;z-index:3;pointer-events:none;
-    border-radius:inherit;
-    background:linear-gradient(135deg,#fff9 0%,#fff3 18%,transparent 38%,transparent 72%,#fff2 100%);
-    box-shadow:inset 1px 1px 2px #fff8;
-  }
   .ornament-face img{
-    display:block;width:100%;height:100%;object-fit:cover;
-    object-position:center center;border:1px solid #fff8;
-    filter:saturate(1.04) contrast(1.02);
-  }
-  /* Photo bauble: a neat double gold bezel around the fan photo. */
-  .ornament[data-shape="photo"] .ornament-face{
-    inset:6px 3px 3px;padding:3px;
-    border:2px solid #f9e6ad;border-radius:50%;
-    background:radial-gradient(circle at 28% 20%,#fffdf0 0 5%,#f8e9c5 26%,#d9b66e 72%,#8d6636 100%);
-    box-shadow:inset 0 0 0 2px #fff9,inset 0 0 0 4px #c79b50,
-      0 0 0 1px #fff5,0 0 11px #ffe5a077,0 4px 8px #0008;
-  }
-  .ornament[data-shape="photo"] .ornament-face img{
-    border:2px solid #fff9;border-radius:50%;object-fit:cover;
-    object-position:center center;
-  }
-  /* Message ornament: a tiny keepsake card rather than a flat square. */
-  .ornament[data-shape="message"] .ornament-face{
-    inset:7px 3px 3px;border:2px solid #f6dfa6;
-    border-radius:9px 9px 11px 11px;
-    background:linear-gradient(145deg,#fff9e8 0%,#f1d9aa 58%,#c89b63 100%);
-    box-shadow:inset 0 0 0 2px #fff9,inset 0 -5px 8px #9b704533,
-      0 0 10px #ffe29b66,0 4px 8px #0008;
-  }
-  .ornament[data-shape="message"] .ornament-face img{
-    border-radius:6px;object-fit:cover;object-position:center center;
-  }
-  .ornament[data-shape="heart"] .ornament-face{
-    background:linear-gradient(145deg,#fff4f6 0%,#f5b3c7 42%,#d7658b 78%,#9d355d 100%)!important;
-    filter:drop-shadow(0 2px 3px #6e294b88);
-  }
-  .ornament[data-shape="heart"] .ornament-face img{
-    border:1.5px solid #fff9;border-radius:0;
-  }
-  .ornament[data-shape="star"] .ornament-face{
-    background:linear-gradient(145deg,#fffbe0 0%,#f6dc83 42%,#d5a43e 75%,#95601e 100%)!important;
-    filter:drop-shadow(0 2px 4px #704a1688);
-  }
-  .ornament[data-shape="star"] .ornament-face img{border:1.5px solid #fff9}
-  .ornament[data-shape="gift"] .ornament-face{
-    inset:8px 3px 3px;border:2px solid #f7dfa0;
-    border-radius:8px;
-    background:
-      linear-gradient(90deg,transparent 42%,#fff0bd 42% 57%,transparent 57%),
-      linear-gradient(0deg,transparent 42%,#fff0bd 42% 57%,transparent 57%),
-      linear-gradient(145deg,#e98b91 0%,#c94f68 55%,#8e2c4b 100%)!important;
-    box-shadow:inset 0 0 0 1px #fff8,inset -3px -4px 6px #69263a55,
-      0 0 10px #ffe29b66,0 4px 8px #0008;
-  }
-  .ornament[data-shape="gift"] .ornament-face img{
-    border:1px solid #fff9;border-radius:5px;object-fit:cover;
-    object-position:center center;
+    position:absolute!important;inset:0!important;
+    width:100%!important;height:100%!important;
+    box-sizing:border-box!important;
+    object-fit:cover!important;object-position:50% 50%!important;
   }
 }
 
