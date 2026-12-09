@@ -179,6 +179,73 @@
   transform:none!important;
 }
 
+
+/* Decorative keepsake designs for ornaments without an uploaded photo.
+   Only changes the inside of empty ornaments; tree layout and positions stay intact. */
+.ornament.no-image .ornament-face{display:grid;place-items:center;overflow:hidden}
+.ornament.no-image .fallback-deco{
+ position:relative;width:100%;height:100%;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:1px;padding:3px;
+ text-align:center;box-sizing:border-box;overflow:hidden;
+}
+.ornament.no-image .fallback-deco:before{
+ content:"";position:absolute;inset:3px;border:1px solid #fff8;
+ border-radius:inherit;pointer-events:none;opacity:.8;
+}
+.ornament.no-image .fallback-deco .symbol{
+ display:block;font-family:Georgia,serif;font-size:clamp(14px,2vw,21px);
+ line-height:1.05;text-shadow:0 1px 2px #523c3c66,0 0 7px #fff9;
+}
+.ornament.no-image .fallback-wish{
+ display:block;max-width:95%;font:800 5.5px/1.1 system-ui,sans-serif;
+ letter-spacing:.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ text-shadow:0 1px 2px #0003;
+}
+/* Cream-and-gold sunflower keepsake */
+.ornament.no-image.photo .ornament-face{
+ background:radial-gradient(circle at 50% 48%,#fff4d5 0 17%,#b77b36 18% 22%,#f5d16d 23% 39%,#fff0bd 40% 47%,#c18b43 68%,#79502f 100%);
+ border-color:#ffe8ae;
+}
+.ornament.no-image.photo .fallback-deco .symbol{color:#fff6cf;font-size:clamp(17px,2.4vw,25px)}
+.ornament.no-image.photo .fallback-wish{color:#754b2c}
+/* Message keepsake: parchment card */
+.ornament.no-image.note .ornament-face{
+ background:linear-gradient(145deg,#fff9e9,#ecd5a6 72%,#b98a51);
+ border-color:#fff0c4;border-radius:17% 17% 20% 20%;
+}
+.ornament.no-image.note .fallback-deco:before{border-color:#b68b53;border-radius:5px}
+.ornament.no-image.note .fallback-deco .symbol{color:#9c6579}
+.ornament.no-image.note .fallback-wish{color:#70503d}
+/* Pink glass heart */
+.ornament.no-image.heart .ornament-face{
+ background:linear-gradient(145deg,#fff0f5 0%,#f7b7cb 45%,#c95a82 100%);
+}
+.ornament.no-image.heart .fallback-deco .symbol{color:#fff5fa;text-shadow:0 1px 3px #a23e65,0 0 8px #fff}
+.ornament.no-image.heart .fallback-wish{color:#fff9f8}
+/* Golden starlight */
+.ornament.no-image.star .ornament-face{
+ background:radial-gradient(circle at 40% 30%,#fffbdc,#f6dc83 48%,#c28a32 100%);
+}
+.ornament.no-image.star .fallback-deco .symbol{color:#fffdf0;font-size:clamp(18px,2.6vw,27px)}
+.ornament.no-image.star .fallback-wish{color:#79521e}
+/* Present ornament with a small centered gift tag */
+.ornament.no-image.gift .ornament-face{
+ background:linear-gradient(145deg,#e98791 0%,#c94f68 60%,#852d48 100%);
+}
+.ornament.no-image.gift .ornament-face:after{z-index:0;pointer-events:none}
+.ornament.no-image.gift .fallback-deco{z-index:1}
+.ornament.no-image.gift .fallback-deco:before{
+ inset:20% 12%;border:1px solid #ffe6ae;border-radius:5px;
+ background:linear-gradient(145deg,#fff6dfdd,#e9c98bdd);
+}
+.ornament.no-image.gift .fallback-deco .symbol{color:#ffe9ad}
+.ornament.no-image.gift .fallback-wish{color:#784052;z-index:1}
+@media(max-width:600px){
+ .ornament.no-image .fallback-deco{gap:0;padding:2px}
+ .ornament.no-image .fallback-deco .symbol{font-size:15px}
+ .ornament.no-image .fallback-wish{font-size:5px;letter-spacing:0}
+}
+
 </style></head>
 <body>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
@@ -264,7 +331,40 @@ function makeTreeTwinkles(){
 }
 
 function getTreePositions(items){const rect=$('treeStage').getBoundingClientRect(),width=rect.width||760,height=rect.height||1143,placed=[],minGap=Math.max(34,Math.min(62,62-items.length*.28)),ordered=[...items].sort((a,b)=>String(a.id).localeCompare(String(b.id))),map=new Map();ordered.forEach(o=>{let seed=0;for(let i=0;i<String(o.id).length;i++)seed=(Math.imul(seed,31)+String(o.id).charCodeAt(i))|0;const rand=seededRandom(seed);let best=null,bestScore=-1;for(let attempt=0;attempt<110;attempt++){const y=.145+rand()*.755,half=Math.max(.035,treeHalfWidth(y)-.035),x=.5+(rand()*2-1)*half,px=x*width,py=y*height;let nearest=Infinity;for(const q of placed)nearest=Math.min(nearest,Math.hypot(px-q.px,py-q.py));const score=placed.length?nearest:9999;if(score>bestScore){bestScore=score;best={x,y,px,py}}if(score>=minGap)break}if(best){placed.push(best);map.set(o.id,{x:best.x*100,y:best.y*100})}});return map}
-function renderOrnaments(){const root=$('ornaments');root.innerHTML='';const positions=getTreePositions(ornaments),count=ornaments.length,sizeScale=count>25?Math.max(.82,1-(count-25)*.002):1;ornaments.forEach((o,i)=>{const pos=positions.get(o.id)||{x:50,y:50},type=['photo','message','heart','star','gift'].includes(o.ornament_type)?o.ornament_type:'photo',b=document.createElement('button');b.className='ornament '+(type==='message'?'note':type);b.dataset.shape=type;b.style.left=pos.x+'%';b.style.top=pos.y+'%';b.style.setProperty('--delay',(-((i*1.73)%7)).toFixed(2)+'s');b.style.setProperty('--swing',(3.8+(i%7)*.43)+'s');b.style.setProperty('--tilt',(((i*17)%9)-4)+'deg');if(sizeScale<1)b.style.scale=String(sizeScale);b.title=`${o.nickname}: ${o.message||''}`;const face=document.createElement('span');face.className='ornament-face';const url=ornamentUrl(o.image_path);if(url){const img=document.createElement('img');img.src=url;img.alt='Fan photo ornament';face.appendChild(img)}else{const sym=document.createElement('span');sym.className='symbol';sym.textContent=icons[type]||'♡';face.appendChild(sym)}b.appendChild(face);b.addEventListener('click',()=>showDetail(o));root.appendChild(b)});$('count').textContent=ornaments.length.toLocaleString();$('wishCount').textContent=ornaments.filter(o=>!!(o.message||'').trim()).length.toLocaleString()}
+function renderOrnaments(){
+ const root=$('ornaments');root.innerHTML='';
+ const positions=getTreePositions(ornaments),count=ornaments.length;
+ const sizeScale=count>25?Math.max(.82,1-(count-25)*.002):1;
+ ornaments.forEach((o,i)=>{
+  const pos=positions.get(o.id)||{x:50,y:50};
+  const type=['photo','message','heart','star','gift'].includes(o.ornament_type)?o.ornament_type:'photo';
+  const b=document.createElement('button');
+  b.className='ornament '+(type==='message'?'note':type)+' '+(o.image_path?'has-image':'no-image');
+  b.dataset.shape=type;b.style.left=pos.x+'%';b.style.top=pos.y+'%';
+  b.style.setProperty('--delay',(-((i*1.73)%7)).toFixed(2)+'s');
+  b.style.setProperty('--swing',(3.8+(i%7)*.43)+'s');
+  b.style.setProperty('--tilt',(((i*17)%9)-4)+'deg');
+  if(sizeScale<1)b.style.scale=String(sizeScale);
+  b.title=`${o.nickname}: ${o.message||''}`;
+  const face=document.createElement('span');face.className='ornament-face';
+  const url=ornamentUrl(o.image_path);
+  if(url){
+   const img=document.createElement('img');img.src=url;img.alt='Fan photo ornament';face.appendChild(img);
+  }else{
+   const deco=document.createElement('span');deco.className='fallback-deco';
+   const sym=document.createElement('span');sym.className='symbol';
+   const fallbackIcons={photo:'✿',message:'✉',heart:'♥',star:'✦',gift:'🎀'};
+   sym.textContent=fallbackIcons[type]||'✧';deco.appendChild(sym);
+   const wish=document.createElement('span');wish.className='fallback-wish';
+   const text=(o.message||'').trim();
+   wish.textContent=text?(text.length>11?text.slice(0,10)+'…':text):(type==='photo'?'SUNSHINE':type==='message'?'A WISH':type==='heart'?'LOVE':type==='star'?'SHINE':'FOR YOU');
+   deco.appendChild(wish);face.appendChild(deco);
+  }
+  b.appendChild(face);b.addEventListener('click',()=>showDetail(o));root.appendChild(b);
+ });
+ $('count').textContent=ornaments.length.toLocaleString();
+ $('wishCount').textContent=ornaments.filter(o=>!!(o.message||'').trim()).length.toLocaleString();
+}
 function showDetail(o){$('detailName').textContent=o.nickname+' ♡';$('detailMessage').textContent=o.message||'';$('detailDate').textContent=new Date(o.created_at).toLocaleString('th-TH');const url=ornamentUrl(o.image_path);$('detailImage').classList.toggle('hidden',!url);if(url)$('detailImage').src=url;openModal('detailModal')}
 async function loadOrnaments(){let all=[],from=0,batch=500;while(true){const {data,error}=await db.from('ornaments').select('id,nickname,message,image_path,ornament_type,created_at').order('created_at',{ascending:false}).range(from,from+batch-1);if(error){console.error(error);toast('โหลดของแขวนไม่สำเร็จ: '+error.message);return}all=all.concat(data||[]);if(!data||data.length<batch)break;from+=batch}ornaments=all;renderOrnaments();if($('adminContent').classList.contains('hidden')===false)renderAdminList()}
 $('hangBtn').addEventListener('click',()=>openModal('uploadModal'));$('openAbout').addEventListener('click',()=>openModal('aboutModal'));
