@@ -155,6 +155,53 @@
   .christmas-scene .stat-card strong{font-size:22px}
 }
 
+
+/* Mobile ornament polish: clearer photo crops, balanced size and cleaner bauble frames */
+@media (max-width:600px){
+  .ornament{--orn-size:clamp(43px,11vw,54px);filter:drop-shadow(0 3px 5px #0006)}
+  .ornament.photo{--orn-size:clamp(49px,12.5vw,60px)}
+  .ornament.note,.ornament.heart,.ornament.star,.ornament.gift{--orn-size:clamp(46px,11.5vw,56px)}
+  .ornament:before{height:11px;width:1.5px;bottom:calc(100% - 3px)}
+  .ornament:after{width:11px;height:7px;top:0;border-radius:4px 4px 2px 2px}
+  .ornament-face img{
+    object-fit:cover!important;
+    object-position:center 32%!important;
+    max-width:100%;
+    max-height:100%;
+  }
+  .ornament.photo .ornament-face{
+    inset:5px 3px 3px;
+    padding:3px;
+    border-width:2px;
+    box-shadow:inset 0 0 0 2px #fff9,inset 0 0 0 4px #c99b50,
+      0 0 0 1px #fff4,0 0 12px #ffe29b99,0 4px 9px #0007;
+  }
+  .ornament.photo .ornament-face img{
+    width:100%!important;height:100%!important;
+    object-fit:cover!important;object-position:center 32%!important;
+    border:1.5px solid #fff9!important;border-radius:50%!important;
+  }
+  .ornament.gift .ornament-face:has(img){
+    inset:8px 3px 3px;
+    padding:2px;
+    border:2px solid #f5d88e;
+    border-radius:10px;
+    background:linear-gradient(145deg,#fff8df,#e8c77e);
+    box-shadow:inset 0 0 0 1px #fff9,0 0 10px #ffe29b77,0 4px 9px #0007;
+  }
+  .ornament.gift .ornament-face:has(img):after{display:none}
+  .ornament.gift .ornament-face img{
+    width:100%!important;height:100%!important;
+    object-fit:cover!important;object-position:center 32%!important;
+    border:1px solid #fff9!important;border-radius:7px!important;
+  }
+}
+@media(max-width:390px){
+  .ornament{--orn-size:44px}
+  .ornament.photo{--orn-size:50px}
+  .ornament.note,.ornament.heart,.ornament.star,.ornament.gift{--orn-size:46px}
+}
+
 </style></head>
 <body>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
