@@ -706,7 +706,7 @@ scrapbook:{
    // across the uploaded photo in the live preview and exported PNG.
    const cx=(r0[0]+r1[0]+r2[0])/3;
    const cy=(r0[1]+r1[1]+r2[1])/3;
-   const seamOverlap=1.25;
+   const seamOverlap=3.0;
    const clipTri=dstTri.map(([x,y])=>{
     const dx=x-cx,dy=y-cy,len=Math.hypot(dx,dy)||1;
     return [x+dx/len*seamOverlap,y+dy/len*seamOverlap];
