@@ -599,14 +599,22 @@ init();
 (function(){
  let W=600,H=1800;
  const FRAMES={
-  report:{src:'./Photobooth.png',name:'Cooheart Report',slots:[[[42,496],[558,496],[558,866],[42,866]],[[42,885],[558,885],[558,1255],[42,1255]],[[42,1276],[558,1276],[558,1646],[42,1646]]]},
-  scrapbook:{src:'./Photobooth (2).png',name:'Christmas Scrapbook',slots:[
-   [[143,195],[505,219],[474,601],[112,590]],
-   [[140,805],[553,782],[586,1282],[181,1305]],
-   [[111,1515],[515,1528],[482,1866],[80,1852]]
+  report:{src:'./Photobooth.png',name:'Cooheart Report',slots:[
+   [[51,562],[671,562],[671,982],[51,982]],
+   [[51,1008],[671,1008],[671,1428],[51,1428]],
+   [[51,1456],[671,1456],[671,1875],[51,1875]]
   ]},
-  mycooheart:{src:'./Photobooth (3).png',name:'My Cooheart',slots:[[[94,529],[506,529],[506,836],[94,836]],[[94,900],[506,900],[506,1207],[94,1207]],[[94,1270],[506,1270],[506,1576],[94,1576]]]}
- };
+  scrapbook:{src:'./Photobooth (2).png',name:'Christmas Scrapbook',slots:[
+   [[141,193],[548,225],[490,628],[111,603]],
+   [[139,790],[578,760],[611,1302],[174,1321]],
+   [[122,1489],[520,1512],[495,1896],[105,1884]]
+  ]},
+  mycooheart:{src:'./Photobooth (3).png',name:'My Cooheart',slots:[
+   [[114,603],[609,603],[609,949],[114,949]],
+   [[114,1022],[609,1022],[609,1371],[114,1371]],
+   [[114,1446],[609,1446],[609,1794],[114,1794]]
+  ]}
+ };;
  const canvas=document.getElementById('boothCanvas'),ctx=canvas.getContext('2d'),status=document.getElementById('boothStatus');
  const state=[0,1,2].map(()=>({img:null,zoom:1,panX:0,panY:0}));
  let frameKey='report',frameImg=null,frameOverlay=null,drag=null;
@@ -629,7 +637,7 @@ init();
    canvas.width=W;canvas.height=H;
    // Frame coordinates are authored in the original artwork's pixel dimensions.
    // Scale only when a frame asset has a different native size.
-   const baseSizes={report:[600,1800],scrapbook:[722,2048],mycooheart:[600,1800]};
+   const baseSizes={report:[722,2048],scrapbook:[722,2048],mycooheart:[722,2048]};
    const [baseW,baseH]=baseSizes[key];
    if(W!==baseW||H!==baseH){const sx=W/baseW,sy=H/baseH;f.slots=f.slots.map(poly=>poly.map(([x,y])=>[x*sx,y*sy]));baseSizes[key]=[W,H];}
    makeOverlay();draw();say('เลือก '+f.name+' แล้ว');
