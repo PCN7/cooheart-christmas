@@ -437,10 +437,17 @@ window.onYouTubeIframeAPIReady = function() {
         autoplay: 1,
         controls: 0,
         playsinline: 1,
-        listType: 'playlist',
-        list: 'RDEMwiBBVcp0oRKEGcrAFi_vRQ',
-        loop: 1,
-        rel: 0
+       player = new YT.Player('youtube-player', {
+  width: '200',
+  height: '200',
+  videoId: 'https://youtu.be/j2fD8-Vd9dE?si=m0hWu2hW5OFdk4hx',
+  playerVars: {
+    autoplay: 1,
+    controls: 0,
+    playsinline: 1,
+    mute: 1,
+    rel: 0
+  },
       },
 
       events: {
