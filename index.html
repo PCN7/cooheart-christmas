@@ -599,22 +599,39 @@ init();
 (function(){
  const BASE_W=722, BASE_H=2048;
  const FRAMES={
-  report:{src:'./Photobooth.png',name:'Cooheart Report',baseSize:[BASE_W,BASE_H],slots:[
-   [[51,562],[671,562],[671,982],[51,982]],
-   [[51,1008],[671,1008],[671,1428],[51,1428]],
-   [[51,1456],[671,1456],[671,1875],[51,1875]]
-  ]},
-  scrapbook:{src:'./Photobooth (2).png',name:'Christmas Scrapbook',baseSize:[BASE_W,BASE_H],slots:[
-   [[111,193],[587,225],[550,612],[108,603]],
-   [[139,790],[578,760],[611,1302],[174,1321]],
-   [[85,1489],[548,1512],[520,1896],[82,1884]]
-  ]},
-  mycooheart:{src:'./Photobooth (3).png',name:'My Cooheart',baseSize:[BASE_W,BASE_H],slots:[
-   [[114,603],[609,603],[609,949],[114,949]],
-   [[114,1022],[609,1022],[609,1371],[114,1371]],
-   [[114,1446],[609,1446],[609,1794],[114,1794]]
-  ]}
- };
+  report:{
+    src:'./Photobooth.png',
+    name:'Cooheart Report',
+    baseSize:[BASE_W,BASE_H],
+    slots:[
+      [[51,562],[671,562],[671,982],[51,982]],
+      [[51,1008],[671,1008],[671,1428],[51,1428]],
+      [[51,1456],[671,1456],[671,1875],[51,1875]]
+    ]
+  },
+
+  scrapbook:{
+    src:'./Photobooth (2).png',
+    name:'Christmas Scrapbook',
+    baseSize:[BASE_W,BASE_H],
+    slots:[
+      [[111,193],[587,225],[550,612],[108,603]],
+      [[139,790],[578,760],[611,1302],[174,1321]],
+      [[85,1489],[548,1512],[520,1896],[82,1884]]
+    ]
+  },
+
+  mycooheart:{
+    src:'./Photobooth (3).png',
+    name:'My Cooheart',
+    baseSize:[BASE_W,BASE_H],
+    slots:[
+      [[114,603],[609,603],[609,949],[114,949]],
+      [[114,1022],[609,1022],[609,1371],[114,1371]],
+      [[114,1446],[609,1446],[609,1794],[114,1794]]
+    ]
+  }
+};
  const canvas=document.getElementById('boothCanvas');
  const ctx=canvas.getContext('2d');
  const status=document.getElementById('boothStatus');
