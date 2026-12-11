@@ -701,8 +701,18 @@ scrapbook:{
    const m11=(dx1*sy2-dx2*sy1)/det,m12=(dx2*sx1-dx1*sx2)/det;
    const m21=(dy1*sy2-dy2*sy1)/det,m22=(dy2*sx1-dy1*sx2)/det;
    const tx=r0[0]-m11*q0[0]-m12*q0[1],ty=r0[1]-m21*q0[0]-m22*q0[1];
+   // Slightly overlap neighbouring mesh triangles. Without this, canvas
+   // anti-aliasing can leave thin bright seams that look like a white grid
+   // across the uploaded photo in the live preview and exported PNG.
+   const cx=(r0[0]+r1[0]+r2[0])/3;
+   const cy=(r0[1]+r1[1]+r2[1])/3;
+   const seamOverlap=1.25;
+   const clipTri=dstTri.map(([x,y])=>{
+    const dx=x-cx,dy=y-cy,len=Math.hypot(dx,dy)||1;
+    return [x+dx/len*seamOverlap,y+dy/len*seamOverlap];
+   });
    wc.save();
-   pathPoly(wc,dstTri);wc.clip();
+   pathPoly(wc,clipTri);wc.clip();
    wc.setTransform(m11,m21,m12,m22,tx,ty);
    wc.drawImage(local,0,0);
    wc.restore();
