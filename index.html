@@ -267,6 +267,8 @@
 .photo-booth-bottom{display:flex;justify-content:center;margin:28px auto 22px;padding:0 14px}
 .photo-booth-open{border:1px solid #ffe7a5;background:linear-gradient(135deg,#ffe6a0,#d7a94e);color:#302449;border-radius:99px;padding:13px 30px;font-size:13px;font-weight:900;letter-spacing:.08em;box-shadow:0 7px 22px #0004;cursor:pointer}
 #photoBoothModal{z-index:25}
+#photoBoothModal.show{display:flex!important;visibility:visible!important;opacity:1!important}
+#photoBoothModal .booth-dialog{position:relative;z-index:1}
 .booth-dialog{width:min(100%,980px);max-height:94vh;overflow:auto;background:#fff8eb;color:#59454b;border-radius:22px;padding:18px;box-shadow:0 20px 80px #0009}
 .booth-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .booth-head h2{margin:0;color:#9c6579;font-family:Georgia,serif}
@@ -321,7 +323,7 @@
  <div class="tree-actions"><button class="primary" id="hangBtn">＋ Hang your love</button><button class="secondary" id="galleryBtn">View all ornaments</button></div>
  <div class="scene-bottom"><span>✧</span><span>✿</span><span>❄</span><span>✦</span><span>❄</span><span>✿</span><span>✧</span></div>
  <div class="photo-booth-bottom">
-  <button class="photo-booth-open" id="openPhotoBooth" type="button">PHOTO BOOTH <span aria-hidden="true">↗</span></button>
+  <button class="photo-booth-open" id="openPhotoBooth" type="button" onclick="(function(){var m=document.getElementById('photoBoothModal');if(m){m.classList.add('show');m.style.display='flex';m.setAttribute('aria-hidden','false');}})()">PHOTO BOOTH <span aria-hidden="true">↗</span></button>
  </div>
  <footer class="footer"><span id="footerText">A little Christmas world made with love for Cooheart</span><br>Made with love by fans · Please share kindness ♡</footer>
 </div>
@@ -330,7 +332,7 @@
 <div class="modal" id="galleryModal"><div class="dialog" style="width:min(100%,760px)"><h2>All little memories ♡</h2><p>ทุกภาพและข้อความที่แฟนคลับนำมาแขวนบนต้นไม้</p><div class="gallery-grid" id="galleryGrid"></div><div class="dialog-actions"><button class="darkbtn" data-close="galleryModal">Close</button></div></div></div>
 <div class="modal" id="aboutModal"><div class="dialog"><h2 id="aboutTitle">Cooheart's Christmas Project ♡</h2><p>พื้นที่เล็ก ๆ ที่แฟนคลับทุกคนช่วยกันเติมความรัก รูปภาพ และความทรงจำลงบนต้นคริสต์มาสต้นเดียวกัน</p><p>โพสต์จะแสดงทันทีหลังส่ง โปรดส่งเฉพาะรูปและข้อความที่เหมาะสมและยินยอมให้เผยแพร่ต่อสาธารณะ</p><div class="dialog-actions"><button class="darkbtn" data-close="aboutModal">Close</button></div></div></div>
 
-<div class="modal" id="photoBoothModal">
+<div class="modal" id="photoBoothModal" aria-hidden="true">
  <div class="booth-dialog">
   <div class="booth-head"><div><div class="eyebrow" style="color:#b18a48">COOHEART CHRISTMAS</div><h2>Christmas Photo Booth ♡</h2></div><button class="lightbtn" type="button" data-close="photoBoothModal">Close</button></div>
   <div class="booth-frames" id="boothFrames">
@@ -375,7 +377,7 @@ let ornaments=[],settings=null,currentAdmin=null,pollTimer=null;
 const icons={message:'♡',heart:'♥',star:'✦',gift:'🎁',photo:'✧'};
 function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',2600)}
 function openModal(id){$(id).classList.add('show')}function closeModal(id){$(id).classList.remove('show')}
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const m=$(b.dataset.close);if(m){m.classList.remove('show');if(m.id==='photoBoothModal'){m.style.display='none';m.setAttribute('aria-hidden','true');}}}));
 function makeSnow(enabled){$('snow').innerHTML='';if(!enabled)return;for(let i=0;i<38;i++){const f=document.createElement('span');f.className='flake';f.textContent='✦';f.style.left=Math.random()*100+'%';f.style.fontSize=(5+Math.random()*9)+'px';f.style.animationDuration=(7+Math.random()*12)+'s';f.style.animationDelay=(-Math.random()*18)+'s';$('snow').appendChild(f)}}
 function assetUrl(path){if(!path)return null;return db.storage.from(ASSET_BUCKET).getPublicUrl(path).data.publicUrl}
 function ornamentUrl(path){if(!path)return null;return db.storage.from(ORNAMENT_BUCKET).getPublicUrl(path).data.publicUrl}
@@ -798,7 +800,7 @@ init();
   },'image/png');
  });
  document.getElementById('openPhotoBooth').addEventListener('click',()=>{
-  document.getElementById('photoBoothModal').classList.add('show');draw();
+  const modal=document.getElementById('photoBoothModal');modal.classList.add('show');modal.style.display='flex';modal.setAttribute('aria-hidden','false');draw();
  });
  loadFrame('report');
 })();</script>
