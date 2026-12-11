@@ -610,7 +610,8 @@ slots:[
   [[214,194],[718,224],[701,668],[194,636]],
   [[169,827],[611,795],[645,1192],[196,1223]],
   [[153,1440],[556,1468],[535,1754],[151,1726]]
-]
+   ]
+  },
 
   scrapbook:{
     src:'./Photobooth (2).png',
@@ -654,34 +655,40 @@ slots:[
 
  // Render the photo inside its actual quadrilateral opening. The PNG frame itself
  // remains untouched and is drawn last, so bows, stickers and borders sit above photos.
+ // Keep the photo's original proportions. Rotate the whole rectangular photo
+ // to follow the frame's tilt, then clip only the overflow to the frame opening.
+ // No perspective transform or independent X/Y scaling is used.
  function drawPhoto(c,img,poly,s){
   const b=bounds(poly);
-  const local=document.createElement('canvas');
-  local.width=Math.max(1,Math.ceil(b.w));
-  local.height=Math.max(1,Math.ceil(b.h));
-  const lc=local.getContext('2d');
-  const base=Math.max(local.width/img.width,local.height/img.height);
+
+  // Average the top and bottom edge angles so the photo follows the frame.
+  const topAngle=Math.atan2(poly[1][1]-poly[0][1],poly[1][0]-poly[0][0]);
+  const bottomAngle=Math.atan2(poly[2][1]-poly[3][1],poly[2][0]-poly[3][0]);
+  const angle=Math.atan2(
+   Math.sin(topAngle)+Math.sin(bottomAngle),
+   Math.cos(topAngle)+Math.cos(bottomAngle)
+  );
+
+  // One uniform scale factor only: the image is never squeezed or stretched.
+  const ca=Math.abs(Math.cos(angle)),sa=Math.abs(Math.sin(angle));
+  const base=Math.max(
+   b.w/(img.width*ca+img.height*sa),
+   b.h/(img.width*sa+img.height*ca)
+  );
   const scale=base*s.zoom;
   const dw=img.width*scale,dh=img.height*scale;
-  lc.drawImage(img,(local.width-dw)/2+s.panX,(local.height-dh)/2+s.panY,dw,dh);
 
-  const warped=document.createElement('canvas');
-  warped.width=W;warped.height=H;
-  const wc=warped.getContext('2d');
-  const src=[[0,0],[local.width,0],[local.width,local.height],[0,local.height]];
-  function triangle(srcTri,dstTri){
-   const [p0,p1,p2]=srcTri,[q0,q1,q2]=dstTri;
-   const sx1=p1[0]-p0[0],sy1=p1[1]-p0[1],sx2=p2[0]-p0[0],sy2=p2[1]-p0[1];
-   const dx1=q1[0]-q0[0],dy1=q1[1]-q0[1],dx2=q2[0]-q0[0],dy2=q2[1]-q0[1];
-   const det=sx1*sy2-sx2*sy1;if(!det)return;
-   const a=(dx1*sy2-dx2*sy1)/det,cx=(dx2*sx1-dx1*sx2)/det;
-   const bb=(dy1*sy2-dy2*sy1)/det,d=(dy2*sx1-dy1*sx2)/det;
-   const e=q0[0]-a*p0[0]-cx*p0[1],f=q0[1]-bb*p0[0]-d*p0[1];
-   wc.save();pathPoly(wc,dstTri);wc.clip();wc.setTransform(a,bb,cx,d,e,f);wc.drawImage(local,0,0);wc.restore();
-  }
-  triangle([src[0],src[1],src[2]],[poly[0],poly[1],poly[2]]);
-  triangle([src[0],src[2],src[3]],[poly[0],poly[2],poly[3]]);
-  c.drawImage(warped,0,0);
+  // Center the image in the opening. Drag offsets remain in frame pixels.
+  const cx=(poly[0][0]+poly[1][0]+poly[2][0]+poly[3][0])/4+s.panX;
+  const cy=(poly[0][1]+poly[1][1]+poly[2][1]+poly[3][1])/4+s.panY;
+
+  c.save();
+  pathPoly(c,poly);
+  c.clip();
+  c.translate(cx,cy);
+  c.rotate(angle);
+  c.drawImage(img,-dw/2,-dh/2,dw,dh);
+  c.restore();
  }
 
  function draw(){
@@ -701,17 +708,42 @@ slots:[
  function loadFrame(key){
   frameKey=key;
   const f=FRAMES[key],token=++loadToken;
-  const img=new Image();
-  img.onload=()=>{
+  const choice=frameButtons.find(b=>b.dataset.frame===key);
+  const img=choice&&choice.querySelector('img');
+
+  const finish=()=>{
    if(token!==loadToken)return;
-   frameImg=img;W=img.naturalWidth;H=img.naturalHeight;
-   canvas.width=W;canvas.height=H;
+   if(!img||!img.naturalWidth){
+    say('โหลดภาพเฟรมไม่สำเร็จ กรุณาตรวจชื่อไฟล์ Photobooth ใน GitHub');
+    return;
+   }
+
+   // Reuse the thumbnail image that is already visible and successfully loaded.
+   // This avoids a second request to a possibly mismatched filename/path.
+   frameImg=img;
+   W=img.naturalWidth;
+   H=img.naturalHeight;
+   canvas.width=W;
+   canvas.height=H;
+
    const sx=W/f.baseSize[0],sy=H/f.baseSize[1];
    renderSlots=f.slots.map(poly=>poly.map(([x,y])=>[x*sx,y*sy]));
-   draw();say('เลือก '+f.name+' แล้ว');
+   draw();
+   say('เลือก '+f.name+' แล้ว');
   };
-  img.onerror=()=>{if(token===loadToken)say('โหลดไฟล์เฟรมไม่สำเร็จ ตรวจชื่อไฟล์ใน GitHub')};
-  img.src=f.src;
+
+  if(img&&img.complete&&img.naturalWidth){
+   finish();
+  }else if(img){
+   say('กำลังโหลด '+f.name+'…');
+   img.addEventListener('load',finish,{once:true});
+   img.addEventListener('error',()=>{
+    if(token===loadToken)say('โหลดภาพเฟรมไม่สำเร็จ กรุณาตรวจชื่อไฟล์ Photobooth ใน GitHub');
+   },{once:true});
+  }else{
+   say('ไม่พบภาพตัวอย่างของเฟรมนี้');
+  }
+
   frameButtons.forEach(b=>b.classList.toggle('active',b.dataset.frame===key));
  }
 
