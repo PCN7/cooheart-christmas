@@ -612,19 +612,21 @@ init();
     ]
   },
 
-  scrapbook:{
-    src:'./Photobooth (2).png',
-    name:'Christmas Scrapbook',
-    baseSize:[BASE_W,BASE_H],
-    slots:[
-      /* Photo 1: extend the lower edge so the photo reaches the bottom inner edge of the tilted frame. */
-      [[141,193],[587,225],[535,629],[111,617]],
-      /* Photo 2: keep the original position and angle. */
-      [[139,774],[595,744],[611,1302],[174,1321]],
-      /* Photo 3: raise the top edge to meet the upper inner edge of the bottom frame. */
-      [[111,1470],[520,1484],[498,1890],[105,1890]]
-    ]
-  },
+scrapbook:{
+  src:'./Photobooth (2).png',
+  name:'Christmas Scrapbook',
+  baseSize:[BASE_W,BASE_H],
+  slots:[
+    // PHOTO 1
+    [[133,187],[568,218],[539,616],[104,585]],
+
+    // PHOTO 2
+    [[139,774],[595,744],[630,1291],[174,1321]],
+
+    // PHOTO 3
+    [[99,1474],[522,1496],[513,1873],[90,1851]]
+  ]
+},
 
   mycooheart:{
     src:'./Photobooth (3).png',
