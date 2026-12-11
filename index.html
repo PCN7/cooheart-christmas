@@ -430,14 +430,20 @@ init();
     try{
       player=new YT.Player('youtube-player',{
         width:'200',height:'200',videoId:'ZrPE-8vPPRQ',
-        playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,enablejsapi:1},
+        playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,rel:0,enablejsapi:1},
         events:{
           onReady:function(){
             ready=true;
             playBtn.disabled=false;
             muteBtn.disabled=false;
-            playBtn.textContent='▶';
-            status('พร้อมเล่นเพลง');
+            // Attempt muted autoplay. Browsers generally block autoplay with sound.
+            player.mute();
+            player.playVideo();
+            muted=true;
+            muteBtn.textContent='🔇';
+            muteBtn.title='Unmute music';
+            playBtn.textContent='…';
+            status('กำลังเริ่มเพลงอัตโนมัติแบบปิดเสียง');
           },
           onStateChange:function(e){
             if(e.data===YT.PlayerState.PLAYING){
@@ -523,7 +529,7 @@ init();
   window.onYouTubeIframeAPIReady=function(){
     player=new YT.Player('youtube-player',{
       width:'200',height:'200',videoId:'ZrPE-8vPPRQ',
-      playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,enablejsapi:1},
+      playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,rel:0,enablejsapi:1},
       events:{
         onReady:function(){
           ready=true;
