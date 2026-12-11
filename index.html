@@ -330,7 +330,7 @@
 <div class="modal" id="galleryModal"><div class="dialog" style="width:min(100%,760px)"><h2>All little memories ♡</h2><p>ทุกภาพและข้อความที่แฟนคลับนำมาแขวนบนต้นไม้</p><div class="gallery-grid" id="galleryGrid"></div><div class="dialog-actions"><button class="darkbtn" data-close="galleryModal">Close</button></div></div></div>
 <div class="modal" id="aboutModal"><div class="dialog"><h2 id="aboutTitle">Cooheart's Christmas Project ♡</h2><p>พื้นที่เล็ก ๆ ที่แฟนคลับทุกคนช่วยกันเติมความรัก รูปภาพ และความทรงจำลงบนต้นคริสต์มาสต้นเดียวกัน</p><p>โพสต์จะแสดงทันทีหลังส่ง โปรดส่งเฉพาะรูปและข้อความที่เหมาะสมและยินยอมให้เผยแพร่ต่อสาธารณะ</p><div class="dialog-actions"><button class="darkbtn" data-close="aboutModal">Close</button></div></div></div>
 
-<div class="modal" id="photoBoothModal" aria-hidden="true">
+<div class="modal" id="photoBoothModal">
  <div class="booth-dialog">
   <div class="booth-head"><div><div class="eyebrow" style="color:#b18a48">COOHEART CHRISTMAS</div><h2>Christmas Photo Booth ♡</h2></div><button class="lightbtn" type="button" data-close="photoBoothModal">Close</button></div>
   <div class="booth-frames" id="boothFrames">
@@ -495,7 +495,7 @@ init();
         height: '200',
         videoId: VIDEO_ID,
         playerVars: {
-          autoplay: 0,
+          autoplay: 1,
           controls: 0,
           playsinline: 1,
           rel: 0,
@@ -600,7 +600,7 @@ init();
  const W=600,H=1800;
  const FRAMES={
   report:{src:'./Photobooth.png',name:'Cooheart Report',slots:[[[42,496],[558,496],[558,866],[42,866]],[[42,885],[558,885],[558,1255],[42,1255]],[[42,1276],[558,1276],[558,1646],[42,1646]]]},
-  scrapbook:{src:'./Photobooth (2).png',name:'Christmas Scrapbook',slots:[[[124,168],[493,193],[461,535],[97,499]],[[130,693],[506,663],[526,1014],[156,1044]],[[94,1284],[478,1274],[469,1664],[75,1661]]]},
+  scrapbook:{src:'./Photobooth (2).png',name:'Christmas Scrapbook',nativeSize:[722,2048],slots:[[[141,193],[555,225],[523,624],[111,601]],[[145,796],[584,768],[612,1301],[174,1320]],[[122,1482],[520,1490],[494,1900],[104,1891]]]},
   mycooheart:{src:'./Photobooth (3).png',name:'My Cooheart',slots:[[[94,529],[506,529],[506,836],[94,836]],[[94,900],[506,900],[506,1207],[94,1207]],[[94,1270],[506,1270],[506,1576],[94,1576]]]}
  };
  const canvas=document.getElementById('boothCanvas'),ctx=canvas.getContext('2d'),status=document.getElementById('boothStatus');
@@ -608,7 +608,26 @@ init();
  let frameKey='report',frameImg=null,drag=null;
  const say=t=>status.textContent=t;
  const frameButtons=[...document.querySelectorAll('[data-frame]')];
- function loadFrame(key){frameKey=key;const f=FRAMES[key];frameImg=new Image();frameImg.onload=draw;frameImg.onerror=()=>say('โหลดไฟล์เฟรมไม่สำเร็จ ตรวจชื่อไฟล์ใน GitHub');frameImg.src=f.src;frameButtons.forEach(b=>b.classList.toggle('active',b.dataset.frame===key));draw();}
+ function loadFrame(key){
+  frameKey=key;
+  const f=FRAMES[key];
+  frameImg=new Image();
+  frameImg.onload=()=>{
+   W=frameImg.naturalWidth;
+   H=frameImg.naturalHeight;
+   canvas.width=W;
+   canvas.height=H;
+   if(!f.nativeSize){
+    const sx=W/600,sy=H/1800;
+    f.slots=f.slots.map(poly=>poly.map(([x,y])=>[x*sx,y*sy]));
+    f.nativeSize=[W,H];
+   }
+   draw();
+  };
+  frameImg.onerror=()=>say('โหลดไฟล์เฟรมไม่สำเร็จ ตรวจชื่อไฟล์ใน GitHub');
+  frameImg.src=f.src;
+  frameButtons.forEach(b=>b.classList.toggle('active',b.dataset.frame===key));
+ }
  function bounds(poly){const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
  function pathPoly(c,poly){c.beginPath();c.moveTo(poly[0][0],poly[0][1]);poly.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();}
  function drawPhoto(c,img,poly,s){const b=bounds(poly);const base=Math.min(b.w/img.width,b.h/img.height);const scale=base*s.zoom;const dw=img.width*scale,dh=img.height*scale;c.save();pathPoly(c,poly);c.clip();c.drawImage(img,b.x+(b.w-dw)/2+s.panX,b.y+(b.h-dh)/2+s.panY,dw,dh);c.restore();}
@@ -632,39 +651,6 @@ init();
  document.getElementById('downloadPhotoBooth').addEventListener('click',()=>{if(state.some(s=>!s.img)){say('กรุณาอัปโหลดรูปให้ครบทั้ง 3 ช่องก่อนดาวน์โหลด');return;}if(!frameImg||!frameImg.complete||!frameImg.naturalWidth){say('กำลังโหลดเฟรม กรุณารอสักครู่');return;}const out=document.createElement('canvas');out.width=W*2;out.height=H*2;const c=out.getContext('2d');c.scale(2,2);const f=FRAMES[frameKey];c.drawImage(frameImg,0,0,W,H);f.slots.forEach((poly,i)=>{c.save();pathPoly(c,poly);c.clip();c.fillStyle='#f5f0e7';c.fillRect(0,0,W,H);drawPhoto(c,state[i].img,poly,state[i]);c.restore();});out.toBlob(blob=>{if(!blob){say('สร้าง PNG ไม่สำเร็จ');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Cooheart-'+f.name.replace(/\s+/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say('ดาวน์โหลด '+f.name+' เรียบร้อยแล้ว ♡');},'image/png');});
  document.getElementById('openPhotoBooth').addEventListener('click',()=>{document.getElementById('photoBoothModal').classList.add('show');draw();});
  loadFrame('report');
-})();
-</script>
-<script>
-/* Reliable Photo Booth opener: delegated click survives later DOM/UI changes. */
-(function(){
-  function openCooheartPhotoBooth(){
-    const modal=document.getElementById('photoBoothModal');
-    if(!modal) return;
-    modal.classList.add('show');
-    modal.setAttribute('aria-hidden','false');
-    document.body.style.overflow='hidden';
-    window.dispatchEvent(new Event('cooheart-photo-booth-open'));
-  }
-  window.openCooheartPhotoBooth=openCooheartPhotoBooth;
-  document.addEventListener('click',function(event){
-    const trigger=event.target.closest('#openPhotoBooth');
-    if(trigger){event.preventDefault();openCooheartPhotoBooth();}
-    const close=event.target.closest('[data-close="photoBoothModal"]');
-    if(close){
-      const modal=document.getElementById('photoBoothModal');
-      if(modal){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
-      document.body.style.overflow='';
-    }
-  },true);
-  document.addEventListener('keydown',function(event){
-    if(event.key==='Escape'){
-      const modal=document.getElementById('photoBoothModal');
-      if(modal && modal.classList.contains('show')){
-        modal.classList.remove('show');modal.setAttribute('aria-hidden','true');
-        document.body.style.overflow='';
-      }
-    }
-  });
 })();
 </script>
 
