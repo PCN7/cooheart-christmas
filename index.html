@@ -263,15 +263,17 @@
 }
 
 
-/* Cooheart Christmas Photo Booth */
+/* Cooheart Christmas Photo Booth - 3 fixed frames */
 .photo-booth-bottom{display:flex;justify-content:center;margin:28px auto 22px;padding:0 14px}
-.photo-booth-open{border:1px solid #ffe7a5;background:linear-gradient(135deg,#ffe6a0,#d7a94e);color:#302449;border-radius:99px;padding:13px 30px;font-size:13px;font-weight:900;letter-spacing:.08em;box-shadow:0 7px 22px #0004;cursor:pointer;transition:transform .2s,filter .2s}
-.photo-booth-open:hover{transform:translateY(-2px);filter:brightness(1.06)}
-@media(max-width:600px){.photo-booth-bottom{margin:22px auto 18px}.photo-booth-open{width:min(100%,280px);padding:14px 20px}}
+.photo-booth-open{border:1px solid #ffe7a5;background:linear-gradient(135deg,#ffe6a0,#d7a94e);color:#302449;border-radius:99px;padding:13px 30px;font-size:13px;font-weight:900;letter-spacing:.08em;box-shadow:0 7px 22px #0004;cursor:pointer}
 #photoBoothModal{z-index:25}
-.booth-dialog{width:min(100%,900px);max-height:94vh;overflow:auto;background:#fff8eb;color:#59454b;border-radius:22px;padding:18px;box-shadow:0 20px 80px #0009}
-.booth-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.booth-dialog{width:min(100%,980px);max-height:94vh;overflow:auto;background:#fff8eb;color:#59454b;border-radius:22px;padding:18px;box-shadow:0 20px 80px #0009}
+.booth-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .booth-head h2{margin:0;color:#9c6579;font-family:Georgia,serif}
+.booth-frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.booth-frame-choice{border:2px solid #ead6d4;background:#fff;border-radius:13px;padding:8px;cursor:pointer;color:#785965;font-weight:800;font-size:12px}
+.booth-frame-choice.active{border-color:#b18a48;box-shadow:0 0 0 2px #b18a4833}
+.booth-frame-choice img{display:block;width:100%;height:150px;object-fit:contain;background:#f4eee4;border-radius:8px;margin-bottom:6px}
 .booth-layout{display:grid;grid-template-columns:minmax(220px,1fr) minmax(260px,360px);gap:18px;align-items:start}
 .booth-controls{display:grid;gap:10px}
 .booth-slot-control{padding:11px;border:1px solid #ead6d4;border-radius:13px;background:#fff}
@@ -280,27 +282,16 @@
 .booth-slot-control input[type=range]{width:100%;accent-color:#9c6579}
 .booth-slot-control .slot-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
 .booth-slot-control small{font-size:10px;color:#947e7e}
-.booth-mini-btn{border:1px solid #e4cfd0;background:#fff;color:#8f6974;border-radius:99px;padding:5px 10px;font-size:11px}
+.booth-mini-btn{border:1px solid #e4cfd0;background:#fff;color:#8f6974;border-radius:99px;padding:5px 10px;font-size:11px;cursor:pointer}
 .booth-preview-wrap{width:100%;max-width:360px;margin:0 auto}
 .booth-preview-label{text-align:center;color:#947e7e;font-size:11px;margin-bottom:7px}
-.booth-preview{position:relative;width:100%;aspect-ratio:1/3;background:#e9e4d8 url('./Photobooth.png') center/100% 100% no-repeat;overflow:hidden;touch-action:pan-y;box-shadow:0 8px 24px #382a2530}
-.booth-photo-slot{position:absolute;overflow:hidden;touch-action:none;background:#d8d2c4;border:1px solid #d5c5a0;cursor:grab}
-.booth-photo-slot:active{cursor:grabbing}
-.booth-photo-slot img{position:absolute;left:50%;top:50%;width:100%;height:100%;object-fit:contain;object-position:center;pointer-events:none;user-select:none;transform-origin:center;display:none}
-.booth-photo-slot .slot-placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:6px;color:#8d806d;font-size:11px;background:linear-gradient(145deg,#f1eee5,#d9d2c1)}
-.booth-photo-slot.has-photo img{display:block}
-.booth-photo-slot.has-photo .slot-placeholder{display:none}
-.booth-help{font-size:11px;line-height:1.6;color:#947e7e;margin:0}
+#boothCanvas{display:block;width:100%;height:auto;box-shadow:0 8px 24px #382a2530;touch-action:none;cursor:grab;background:#eee}
+#boothCanvas.dragging{cursor:grabbing}
+.booth-help{font-size:11px;line-height:1.6;color:#947e7e;margin:0 0 5px}
 .booth-footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
-.booth-download{border:0;background:linear-gradient(135deg,#f5d58a,#d7a94e);color:#302449;border-radius:99px;padding:11px 18px;font-weight:850}
-.booth-reset{border:1px solid #e4cfd0;background:#fff;color:#8f6974;border-radius:99px;padding:10px 16px}
-@media(max-width:680px){
- .booth-dialog{padding:13px}
- .booth-layout{grid-template-columns:1fr;gap:13px}
- .booth-preview-wrap{width:min(72%,290px);grid-row:1}
- .booth-controls{grid-template-columns:1fr}
- .booth-head h2{font-size:20px}
-}
+.booth-download{border:0;background:linear-gradient(135deg,#f5d58a,#d7a94e);color:#302449;border-radius:99px;padding:11px 18px;font-weight:850;cursor:pointer}
+.booth-reset{border:1px solid #e4cfd0;background:#fff;color:#8f6974;border-radius:99px;padding:10px 16px;cursor:pointer}
+@media(max-width:680px){.booth-dialog{padding:13px}.booth-layout{grid-template-columns:1fr;gap:13px}.booth-preview-wrap{width:min(72%,290px);grid-row:1}.booth-head h2{font-size:20px}.booth-frame-choice img{height:112px}}
 
 </style></head>
 <body>
@@ -341,42 +332,22 @@
 
 <div class="modal" id="photoBoothModal">
  <div class="booth-dialog">
-  <div class="booth-head">
-   <div><div class="eyebrow" style="color:#b18a48">COOHEART CHRISTMAS</div><h2>Memory Report Photo Booth ♡</h2></div>
-   <button class="lightbtn" type="button" data-close="photoBoothModal">Close</button>
+  <div class="booth-head"><div><div class="eyebrow" style="color:#b18a48">COOHEART CHRISTMAS</div><h2>Christmas Photo Booth ♡</h2></div><button class="lightbtn" type="button" data-close="photoBoothModal">Close</button></div>
+  <div class="booth-frames" id="boothFrames">
+   <button class="booth-frame-choice active" type="button" data-frame="report"><img src="./Photobooth.png" alt="Cooheart Report">Cooheart Report</button>
+   <button class="booth-frame-choice" type="button" data-frame="scrapbook"><img src="./Photobooth (2).png" alt="Christmas Scrapbook">Christmas Scrapbook</button>
+   <button class="booth-frame-choice" type="button" data-frame="mycooheart"><img src="./Photobooth (3).png" alt="My Cooheart">My Cooheart</button>
   </div>
   <div class="booth-layout">
    <div class="booth-controls">
-    <p class="booth-help">อัปโหลดรูปทั้ง 3 ช่อง รูปจะแสดงเต็มภาพโดยไม่ตัดอัตโนมัติ ใช้นิ้วหรือเมาส์ลากเพื่อเลื่อนตำแหน่ง และปรับซูมแยกแต่ละรูปได้ จากนั้นดาวน์โหลดเป็น PNG</p>
-    <div class="booth-slot-control" data-control-slot="0">
-     <strong>PHOTO 01</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-photo-file="0">
-     <div class="slot-actions"><small>ลากรูปเพื่อจัดตำแหน่ง</small><button class="booth-mini-btn" type="button" data-reset-slot="0">Reset</button></div>
-     <label>Zoom <input type="range" min="0.5" max="3" step=".01" value="1" data-photo-zoom="0"></label>
-    </div>
-    <div class="booth-slot-control" data-control-slot="1">
-     <strong>PHOTO 02</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-photo-file="1">
-     <div class="slot-actions"><small>ลากรูปเพื่อจัดตำแหน่ง</small><button class="booth-mini-btn" type="button" data-reset-slot="1">Reset</button></div>
-     <label>Zoom <input type="range" min="0.5" max="3" step=".01" value="1" data-photo-zoom="1"></label>
-    </div>
-    <div class="booth-slot-control" data-control-slot="2">
-     <strong>PHOTO 03</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-photo-file="2">
-     <div class="slot-actions"><small>ลากรูปเพื่อจัดตำแหน่ง</small><button class="booth-mini-btn" type="button" data-reset-slot="2">Reset</button></div>
-     <label>Zoom <input type="range" min="0.5" max="3" step=".01" value="1" data-photo-zoom="2"></label>
-    </div>
+    <p class="booth-help">เลือกรูปทั้ง 3 ช่อง แล้วลากรูปบนตัวอย่างเพื่อจัดตำแหน่ง ปรับซูมได้แยกแต่ละรูป โดยไม่ครอปรูปอัตโนมัติ</p>
+    <div class="booth-slot-control"><strong>PHOTO 01</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-photo-file="0"><div class="slot-actions"><small>ลากเพื่อเลื่อนรูป</small><button class="booth-mini-btn" type="button" data-reset-slot="0">Reset</button></div><label>Zoom <input type="range" min="0.25" max="3" step=".01" value="1" data-photo-zoom="0"></label></div>
+    <div class="booth-slot-control"><strong>PHOTO 02</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-photo-file="1"><div class="slot-actions"><small>ลากเพื่อเลื่อนรูป</small><button class="booth-mini-btn" type="button" data-reset-slot="1">Reset</button></div><label>Zoom <input type="range" min="0.25" max="3" step=".01" value="1" data-photo-zoom="1"></label></div>
+    <div class="booth-slot-control"><strong>PHOTO 03</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-photo-file="2"><div class="slot-actions"><small>ลากเพื่อเลื่อนรูป</small><button class="booth-mini-btn" type="button" data-reset-slot="2">Reset</button></div><label>Zoom <input type="range" min="0.25" max="3" step=".01" value="1" data-photo-zoom="2"></label></div>
    </div>
-   <div class="booth-preview-wrap">
-    <div class="booth-preview-label">LIVE PREVIEW · DRAG TO MOVE · NO AUTO CROP</div>
-    <div class="booth-preview" id="boothPreview" aria-label="Photo booth preview">
-     <div class="booth-photo-slot" data-photo-slot="0" style="left:7.3%;top:27.8%;width:85.4%;height:20.4%"><img alt=""><span class="slot-placeholder">ADD PHOTO 01</span></div>
-     <div class="booth-photo-slot" data-photo-slot="1" style="left:7.3%;top:49.4%;width:85.4%;height:20.4%"><img alt=""><span class="slot-placeholder">ADD PHOTO 02</span></div>
-     <div class="booth-photo-slot" data-photo-slot="2" style="left:7.3%;top:71.0%;width:85.4%;height:20.4%"><img alt=""><span class="slot-placeholder">ADD PHOTO 03</span></div>
-    </div>
-   </div>
+   <div class="booth-preview-wrap"><div class="booth-preview-label">LIVE PREVIEW · DRAG TO MOVE</div><canvas id="boothCanvas" width="600" height="1800"></canvas></div>
   </div>
-  <div class="booth-footer">
-   <button class="booth-reset" id="resetPhotoBooth" type="button">Reset all</button>
-   <button class="booth-download" id="downloadPhotoBooth" type="button">Download PNG ↓</button>
-  </div>
+  <div class="booth-footer"><button class="booth-reset" id="resetPhotoBooth" type="button">Reset all</button><button class="booth-download" id="downloadPhotoBooth" type="button">Download PNG ↓</button></div>
   <div class="status" id="boothStatus" style="color:#9c6579"></div>
  </div>
 </div>
@@ -622,97 +593,44 @@ init();
     }
   });
 })();
-</script>
-
-
-<script>
-/* Photo Booth: three uploads, independent zoom/pan, local PNG export */
+</s<script>
+/* Photo Booth: three fixed frames, 3 uploads, drag/zoom, PNG export */
 (function(){
- const FRAME_SRC='./Photobooth.png';
- const slots=[
-  {x:.073,y:.278,w:.854,h:.204},
-  {x:.073,y:.494,w:.854,h:.204},
-  {x:.073,y:.710,w:.854,h:.204}
- ];
- const state=slots.map(()=>({img:null,src:null,zoom:1,panX:0,panY:0}));
- const modal=document.getElementById('photoBoothModal');
- const preview=document.getElementById('boothPreview');
- const status=document.getElementById('boothStatus');
- if(!modal||!preview)return;
- const say=t=>{status.textContent=t};
- function updateSlot(i){
-  const el=preview.querySelector('[data-photo-slot="'+i+'"]');
-  const img=el.querySelector('img'),s=state[i];
-  if(s.img){el.classList.add('has-photo');img.src=s.src;img.style.transform=`translate(calc(-50% + ${s.panX}px),calc(-50% + ${s.panY}px)) scale(${s.zoom})`;}
-  else{el.classList.remove('has-photo');img.removeAttribute('src');}
-  const range=modal.querySelector('[data-photo-zoom="'+i+'"]');range.value=s.zoom;
+ const W=600,H=1800;
+ const FRAMES={
+  report:{src:'./Photobooth.png',name:'Cooheart Report',slots:[[[42,496],[558,496],[558,866],[42,866]],[[42,885],[558,885],[558,1255],[42,1255]],[[42,1276],[558,1276],[558,1646],[42,1646]]]},
+  scrapbook:{src:'./Photobooth (2).png',name:'Christmas Scrapbook',slots:[[[124,168],[493,193],[461,535],[97,499]],[[130,693],[506,663],[526,1014],[156,1044]],[[94,1284],[478,1274],[469,1664],[75,1661]]]},
+  mycooheart:{src:'./Photobooth (3).png',name:'My Cooheart',slots:[[[94,529],[506,529],[506,836],[94,836]],[[94,900],[506,900],[506,1207],[94,1207]],[[94,1270],[506,1270],[506,1576],[94,1576]]]}
+ };
+ const canvas=document.getElementById('boothCanvas'),ctx=canvas.getContext('2d'),status=document.getElementById('boothStatus');
+ const state=[0,1,2].map(()=>({img:null,zoom:1,panX:0,panY:0}));
+ let frameKey='report',frameImg=null,drag=null;
+ const say=t=>status.textContent=t;
+ const frameButtons=[...document.querySelectorAll('[data-frame]')];
+ function loadFrame(key){frameKey=key;const f=FRAMES[key];frameImg=new Image();frameImg.onload=draw;frameImg.onerror=()=>say('โหลดไฟล์เฟรมไม่สำเร็จ ตรวจชื่อไฟล์ใน GitHub');frameImg.src=f.src;frameButtons.forEach(b=>b.classList.toggle('active',b.dataset.frame===key));draw();}
+ function bounds(poly){const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
+ function pathPoly(c,poly){c.beginPath();c.moveTo(poly[0][0],poly[0][1]);poly.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();}
+ function drawPhoto(c,img,poly,s){const b=bounds(poly);const base=Math.min(b.w/img.width,b.h/img.height);const scale=base*s.zoom;const dw=img.width*scale,dh=img.height*scale;c.save();pathPoly(c,poly);c.clip();c.drawImage(img,b.x+(b.w-dw)/2+s.panX,b.y+(b.h-dh)/2+s.panY,dw,dh);c.restore();}
+ function draw(){ctx.clearRect(0,0,W,H);const f=FRAMES[frameKey];if(!frameImg||!frameImg.complete||!frameImg.naturalWidth)return;
+  // Draw the fixed frame, then replace only its three sample-photo windows.
+  ctx.drawImage(frameImg,0,0,W,H);
+  f.slots.forEach((poly,i)=>{ctx.save();pathPoly(ctx,poly);ctx.clip();ctx.fillStyle='#f5f0e7';ctx.fillRect(0,0,W,H);if(state[i].img)drawPhoto(ctx,state[i].img,poly,state[i]);ctx.restore();});
+  // Preview-only selection outline shows which slot is being edited.
+  if(drag&&drag.index!==undefined){ctx.save();ctx.strokeStyle='#f2d48c';ctx.lineWidth=3;pathPoly(ctx,f.slots[drag.index]);ctx.stroke();ctx.restore();}
  }
- document.getElementById('openPhotoBooth').addEventListener('click',()=>{modal.classList.add('show');say('เลือกภาพทั้ง 3 ช่องเพื่อเริ่มต้น');});
- modal.querySelectorAll('[data-photo-file]').forEach(input=>{
-  input.addEventListener('change',()=>{
-   const i=Number(input.dataset.photoFile),file=input.files&&input.files[0];
-   if(!file)return;
-   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024){say('กรุณาเลือก JPG, PNG หรือ WEBP ขนาดไม่เกิน 12 MB');input.value='';return;}
-   const reader=new FileReader();
-   reader.onload=()=>{const img=new Image();img.onload=()=>{state[i]={img,src:reader.result,zoom:1,panX:0,panY:0};updateSlot(i);say('เพิ่มรูปช่อง '+(i+1)+' แล้ว');};img.onerror=()=>say('เปิดรูปนี้ไม่ได้ กรุณาลองไฟล์อื่น');img.src=reader.result;};
-   reader.readAsDataURL(file);
-  });
- });
- modal.querySelectorAll('[data-photo-zoom]').forEach(range=>range.addEventListener('input',()=>{
-  const i=Number(range.dataset.photoZoom);state[i].zoom=Number(range.value);updateSlot(i);
- }));
- modal.querySelectorAll('[data-reset-slot]').forEach(btn=>btn.addEventListener('click',()=>{
-  const i=Number(btn.dataset.resetSlot);state[i]={img:null,src:null,zoom:1,panX:0,panY:0};
-  modal.querySelector('[data-photo-file="'+i+'"]').value='';updateSlot(i);say('รีเซ็ตรูปช่อง '+(i+1)+' แล้ว');
- }));
- document.getElementById('resetPhotoBooth').addEventListener('click',()=>{
-  state.forEach((_,i)=>{state[i]={img:null,src:null,zoom:1,panX:0,panY:0};modal.querySelector('[data-photo-file="'+i+'"]').value='';updateSlot(i);});
-  say('ล้างรูปทั้งหมดแล้ว');
- });
- // Pointer dragging works with mouse and touch.
- slots.forEach((_,i)=>{
-  const el=preview.querySelector('[data-photo-slot="'+i+'"]');
-  let drag=null;
-  el.addEventListener('pointerdown',e=>{
-   if(!state[i].img)return;drag={x:e.clientX,y:e.clientY,px:state[i].panX,py:state[i].panY};
-   el.setPointerCapture(e.pointerId);e.preventDefault();
-  });
-  el.addEventListener('pointermove',e=>{
-   if(!drag)return;state[i].panX=drag.px+(e.clientX-drag.x);state[i].panY=drag.py+(e.clientY-drag.y);updateSlot(i);
-  });
-  const stop=()=>{drag=null;};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);
- });
- function drawContain(ctx,img,x,y,w,h,s){
-  // Keep the complete original photo visible; never crop to fill the slot.
-  const baseScale=Math.min(w/img.width,h/img.height);
-  const drawW=img.width*baseScale*(s.zoom||1);
-  const drawH=img.height*baseScale*(s.zoom||1);
-  const box=preview.querySelector('[data-photo-slot="'+slots.indexOf(s.slot)+'"]');
-  const previewW=box?box.clientWidth:1,previewH=box?box.clientHeight:1;
-  const panX=(s.panX||0)*(w/previewW),panY=(s.panY||0)*(h/previewH);
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-  ctx.drawImage(img,x+(w-drawW)/2+panX,y+(h-drawH)/2+panY,drawW,drawH);
-  ctx.restore();
- }
-
- document.getElementById('downloadPhotoBooth').addEventListener('click',async()=>{
-  if(state.some(s=>!s.img)){say('กรุณาอัปโหลดรูปให้ครบทั้ง 3 ช่องก่อนดาวน์โหลด');return;}
-  const btn=document.getElementById('downloadPhotoBooth');btn.disabled=true;btn.textContent='Preparing…';
-  try{
-   const frame=new Image();frame.src=FRAME_SRC;
-   await new Promise((resolve,reject)=>{if(frame.complete&&frame.naturalWidth)return resolve();frame.onload=resolve;frame.onerror=()=>reject(new Error('ไม่พบไฟล์ Photobooth.png ใน GitHub'))});
-   const canvas=document.createElement('canvas');canvas.width=frame.naturalWidth||600;canvas.height=frame.naturalHeight||1800;
-   const ctx=canvas.getContext('2d');ctx.drawImage(frame,0,0,canvas.width,canvas.height);
-   slots.forEach((slot,i)=>{
-    const x=slot.x*canvas.width,y=slot.y*canvas.height,w=slot.w*canvas.width,h=slot.h*canvas.height;
-    const s={...state[i],slot};drawContain(ctx,state[i].img,x,y,w,h,s);
-   });
-   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-   if(!blob)throw new Error('สร้างไฟล์ PNG ไม่สำเร็จ');
-   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Cooheart-Christmas-Memory-Report.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say('ดาวน์โหลดภาพเรียบร้อยแล้ว ♡');
-  }catch(err){console.error(err);say(err.message||'เกิดข้อผิดพลาดในการสร้างภาพ');}
-  finally{btn.disabled=false;btn.textContent='Download PNG ↓';}
- });
+ frameButtons.forEach(b=>b.addEventListener('click',()=>loadFrame(b.dataset.frame)));
+ document.querySelectorAll('[data-photo-file]').forEach(input=>input.addEventListener('change',()=>{const i=+input.dataset.photoFile,file=input.files&&input.files[0];if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>15*1024*1024){say('เลือก JPG, PNG หรือ WEBP ขนาดไม่เกิน 15 MB');input.value='';return;}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{state[i]={img:im,zoom:1,panX:0,panY:0};document.querySelector('[data-photo-zoom="'+i+'"]').value=1;draw();say('เพิ่มรูปช่อง '+(i+1)+' แล้ว');};im.onerror=()=>say('เปิดรูปไม่ได้ กรุณาลองใหม่');im.src=r.result;};r.readAsDataURL(file);}));
+ document.querySelectorAll('[data-photo-zoom]').forEach(range=>range.addEventListener('input',()=>{const i=+range.dataset.photoZoom;state[i].zoom=+range.value;draw();}));
+ document.querySelectorAll('[data-reset-slot]').forEach(btn=>btn.addEventListener('click',()=>{const i=+btn.dataset.resetSlot;state[i]={img:null,zoom:1,panX:0,panY:0};document.querySelector('[data-photo-file="'+i+'"]').value='';document.querySelector('[data-photo-zoom="'+i+'"]').value=1;draw();say('รีเซ็ตรูปช่อง '+(i+1)+' แล้ว');}));
+ document.getElementById('resetPhotoBooth').addEventListener('click',()=>{state.forEach((_,i)=>{state[i]={img:null,zoom:1,panX:0,panY:0};document.querySelector('[data-photo-file="'+i+'"]').value='';document.querySelector('[data-photo-zoom="'+i+'"]').value=1;});draw();say('ล้างรูปทั้งหมดแล้ว');});
+ function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+ function inPoly(p,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a[1]>p.y)!==(b[1]>p.y))&&(p.x<(b[0]-a[0])*(p.y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;}return inside;}
+ canvas.addEventListener('pointerdown',e=>{const p=point(e),polys=FRAMES[frameKey].slots;const i=polys.findIndex(poly=>inPoly(p,poly));if(i<0||!state[i].img)return;drag={index:i,x:p.x,y:p.y};canvas.classList.add('dragging');canvas.setPointerCapture(e.pointerId);e.preventDefault();});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e),s=state[drag.index];s.panX+=p.x-drag.x;s.panY+=p.y-drag.y;drag.x=p.x;drag.y=p.y;draw();});
+ function stop(e){drag=null;canvas.classList.remove('dragging');draw();if(e&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+ document.getElementById('downloadPhotoBooth').addEventListener('click',()=>{if(state.some(s=>!s.img)){say('กรุณาอัปโหลดรูปให้ครบทั้ง 3 ช่องก่อนดาวน์โหลด');return;}if(!frameImg||!frameImg.complete||!frameImg.naturalWidth){say('กำลังโหลดเฟรม กรุณารอสักครู่');return;}const out=document.createElement('canvas');out.width=W*2;out.height=H*2;const c=out.getContext('2d');c.scale(2,2);const f=FRAMES[frameKey];c.drawImage(frameImg,0,0,W,H);f.slots.forEach((poly,i)=>{c.save();pathPoly(c,poly);c.clip();c.fillStyle='#f5f0e7';c.fillRect(0,0,W,H);drawPhoto(c,state[i].img,poly,state[i]);c.restore();});out.toBlob(blob=>{if(!blob){say('สร้าง PNG ไม่สำเร็จ');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Cooheart-'+f.name.replace(/\s+/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say('ดาวน์โหลด '+f.name+' เรียบร้อยแล้ว ♡');},'image/png');});
+ document.getElementById('openPhotoBooth').addEventListener('click',()=>{document.getElementById('photoBoothModal').classList.add('show');draw();});
+ loadFrame('report');
 })();
 </script>
 
