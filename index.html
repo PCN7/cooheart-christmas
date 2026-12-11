@@ -599,38 +599,39 @@ init();
 <script>
 /* Photo Booth: photos behind the original transparent PNG frame */
 (function(){
- const BASE_W=722, BASE_H=2048;
+ // Coordinates are measured against each frame image's native pixel dimensions.
+ // Slot corner order: top-left, top-right, bottom-right, bottom-left.
  const FRAMES={
   report:{
     src:'./Photobooth.png',
     name:'Cooheart Report',
-    baseSize:[BASE_W,BASE_H],
+    baseSize:[793,1983],
     slots:[
-      [[51,562],[671,562],[671,982],[51,982]],
-      [[51,1008],[671,1008],[671,1428],[51,1428]],
-      [[51,1456],[671,1456],[671,1875],[51,1875]]
+      [[62,556],[733,549],[730,947],[64,949]],
+      [[66,985],[727,980],[733,1368],[68,1370]],
+      [[60,1415],[733,1407],[733,1804],[67,1806]]
     ]
   },
 
   scrapbook:{
     src:'./Photobooth (2).png',
     name:'Christmas Scrapbook',
-    baseSize:[BASE_W,BASE_H],
+    baseSize:[793,1983],
     slots:[
-      [[141,193],[587,193],[587,615],[111,615]],
-      [[139,774],[595,744],[611,1302],[174,1302]],
-      [[111,1485],[520,1485],[520,1890],[105,1890]]
+      [[164,194],[604,222],[583,607],[145,580]],
+      [[169,827],[611,795],[645,1192],[196,1223]],
+      [[153,1440],[556,1468],[535,1754],[151,1726]]
     ]
   },
 
   mycooheart:{
     src:'./Photobooth (3).png',
     name:'My Cooheart',
-    baseSize:[BASE_W,BASE_H],
+    baseSize:[600,1800],
     slots:[
-      [[114,603],[609,603],[609,949],[114,949]],
-      [[114,1022],[609,1022],[609,1371],[114,1371]],
-      [[114,1446],[609,1446],[609,1794],[114,1794]]
+      [[63,548],[534,548],[534,834],[63,834]],
+      [[66,905],[534,905],[534,1189],[66,1189]],
+      [[63,1260],[534,1260],[534,1546],[63,1546]]
     ]
   }
 };
@@ -638,7 +639,7 @@ init();
  const ctx=canvas.getContext('2d');
  const status=document.getElementById('boothStatus');
  const state=[0,1,2].map(()=>({img:null,zoom:1,panX:0,panY:0}));
- let W=BASE_W,H=BASE_H,frameKey='report',frameImg=null,renderSlots=[],drag=null,loadToken=0;
+ let W=793,H=1983,frameKey='report',frameImg=null,renderSlots=[],drag=null,loadToken=0;
  const say=t=>status.textContent=t;
  const frameButtons=[...document.querySelectorAll('[data-frame]')];
 
