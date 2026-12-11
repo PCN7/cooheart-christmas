@@ -612,21 +612,19 @@ init();
     ]
   },
 
-scrapbook:{
-  src:'./Photobooth (2).png',
-  name:'Christmas Scrapbook',
-  baseSize:[BASE_W,BASE_H],
-  slots:[
-    // PHOTO 1
-    [[133,187],[568,218],[539,616],[104,585]],
-
-    // PHOTO 2
-    [[139,774],[595,744],[630,1291],[174,1321]],
-
-    // PHOTO 3
-    [[99,1474],[522,1496],[513,1873],[90,1851]]
-  ]
-},
+  scrapbook:{
+    src:'./Photobooth (2).png',
+    name:'Christmas Scrapbook',
+    baseSize:[BASE_W,BASE_H],
+    slots:[
+      /* Photo 1: inner opening follows the tilted top scrapbook frame. */
+      [[133,187],[568,218],[529,601],[104,585]],
+      /* Photo 2: unchanged. */
+      [[139,774],[595,744],[611,1302],[174,1321]],
+      /* Photo 3: inner opening follows the slight tilt of the bottom frame. */
+      [[99,1474],[522,1496],[497,1863],[90,1851]]
+    ]
+  },
 
   mycooheart:{
     src:'./Photobooth (3).png',
@@ -657,36 +655,77 @@ scrapbook:{
   return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
  }
 
- // Render each photo as a rotated/sheared rectangle (parallelogram), never
- // as a perspective trapezoid. The fourth corner is derived from the other
- // three so opposite edges stay parallel.
+ // Render the photo inside its actual quadrilateral opening. The PNG frame itself
+ // remains untouched and is drawn last, so bows, stickers and borders sit above photos.
  function drawPhoto(c,img,poly,s){
   const b=bounds(poly);
   const local=document.createElement('canvas');
   local.width=Math.max(1,Math.ceil(b.w));
   local.height=Math.max(1,Math.ceil(b.h));
   const lc=local.getContext('2d');
+
+  // Keep the original photo proportions: cover the opening, never stretch it.
   const base=Math.max(local.width/img.width,local.height/img.height);
   const scale=base*s.zoom;
   const dw=img.width*scale,dh=img.height*scale;
   lc.drawImage(img,(local.width-dw)/2+s.panX,(local.height-dh)/2+s.panY,dw,dh);
 
-  const p0=poly[0], p1=poly[1], p3=poly[3];
-  // For a true affine rectangle mapping, opposite sides must be parallel.
-  const p2=[p1[0]+p3[0]-p0[0],p1[1]+p3[1]-p0[1]];
-  const parallelogram=[p0,p1,p2,p3];
+  // Project the rectangular photo into the frame's four-corner perspective.
+  // A mesh gives a smooth perspective bend instead of splitting the image into
+  // two large triangles, which can make faces and straight lines look skewed.
+  const warped=document.createElement('canvas');
+  warped.width=W;warped.height=H;
+  const wc=warped.getContext('2d');
 
-  c.save();
-  pathPoly(c,parallelogram);
-  c.clip();
-  const a=(p1[0]-p0[0])/local.width;
-  const b1=(p1[1]-p0[1])/local.width;
-  const c1=(p3[0]-p0[0])/local.height;
-  const d=(p3[1]-p0[1])/local.height;
-  c.setTransform(a,b1,c1,d,p0[0],p0[1]);
-  c.drawImage(local,0,0);
-  c.restore();
+  const [p0,p1,p2,p3]=poly;
+  const dx1=p1[0]-p2[0],dx2=p3[0]-p2[0],dx3=p0[0]-p1[0]+p2[0]-p3[0];
+  const dy1=p1[1]-p2[1],dy2=p3[1]-p2[1],dy3=p0[1]-p1[1]+p2[1]-p3[1];
+  const denom=dx1*dy2-dx2*dy1;
+  let g=0,h=0;
+  if(Math.abs(dx3)>0.001||Math.abs(dy3)>0.001){
+   if(Math.abs(denom)>0.001){
+    g=(dx3*dy2-dx2*dy3)/denom;
+    h=(dx1*dy3-dx3*dy1)/denom;
+   }
+  }
+  const a=p1[0]-p0[0]+g*p1[0],bb=p1[1]-p0[1]+g*p1[1];
+  const cc=p3[0]-p0[0]+h*p3[0],dd=p3[1]-p0[1]+h*p3[1];
+
+  function project(u,v){
+   const z=g*u+h*v+1;
+   return [(a*u+cc*v+p0[0])/z,(bb*u+dd*v+p0[1])/z];
+  }
+  function affine(srcTri,dstTri){
+   const [q0,q1,q2]=srcTri,[r0,r1,r2]=dstTri;
+   const sx1=q1[0]-q0[0],sy1=q1[1]-q0[1],sx2=q2[0]-q0[0],sy2=q2[1]-q0[1];
+   const dx1=r1[0]-r0[0],dy1=r1[1]-r0[1],dx2=r2[0]-r0[0],dy2=r2[1]-r0[1];
+   const det=sx1*sy2-sx2*sy1;
+   if(Math.abs(det)<0.0001)return;
+   const m11=(dx1*sy2-dx2*sy1)/det,m12=(dx2*sx1-dx1*sx2)/det;
+   const m21=(dy1*sy2-dy2*sy1)/det,m22=(dy2*sx1-dy1*sx2)/det;
+   const tx=r0[0]-m11*q0[0]-m12*q0[1],ty=r0[1]-m21*q0[0]-m22*q0[1];
+   wc.save();
+   pathPoly(wc,dstTri);wc.clip();
+   wc.setTransform(m11,m21,m12,m22,tx,ty);
+   wc.drawImage(local,0,0);
+   wc.restore();
+  }
+
+  const steps=12;
+  for(let row=0;row<steps;row++){
+   for(let col=0;col<steps;col++){
+    const u0=col/steps,u1=(col+1)/steps,v0=row/steps,v1=(row+1)/steps;
+    const x0=u0*local.width,x1=u1*local.width;
+    const y0=v0*local.height,y1=v1*local.height;
+    const s00=[x0,y0],s10=[x1,y0],s11=[x1,y1],s01=[x0,y1];
+    const d00=project(u0,v0),d10=project(u1,v0),d11=project(u1,v1),d01=project(u0,v1);
+    affine([s00,s10,s11],[d00,d10,d11]);
+    affine([s00,s11,s01],[d00,d11,d01]);
+   }
+  }
+  c.drawImage(warped,0,0);
  }
+
  function draw(){
   ctx.clearRect(0,0,W,H);
   if(!frameImg||!frameImg.complete||!frameImg.naturalWidth)return;
