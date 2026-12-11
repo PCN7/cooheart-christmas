@@ -410,185 +410,130 @@ init();
 
 <script>
 (function(){
-  let player=null, ready=false, playing=false, muted=true, apiFailed=false;
-  const playBtn=document.getElementById('music-toggle');
-  const muteBtn=document.getElementById('mute-toggle');
+  let player = null;
+  let ready = false;
+  let playing = false;
+  let muted = true;
+  let apiFailed = false;
 
-  function status(message){
-    playBtn.title=message;
-    muteBtn.title=message;
+  const playBtn = document.getElementById('music-toggle');
+  const muteBtn = document.getElementById('mute-toggle');
+  const VIDEO_ID = 'j2fD8-Vd9dE';
+
+  function status(message) {
+    playBtn.title = message;
+    muteBtn.title = message;
   }
 
-  playBtn.disabled=true;
-  muteBtn.disabled=true;
-  playBtn.textContent='…';
+  playBtn.disabled = true;
+  muteBtn.disabled = true;
+  playBtn.textContent = '…';
   status('กำลังโหลด YouTube Player');
 
-  // Define the callback BEFORE loading the YouTube API. This avoids the
-  // callback race that left the play button spinning forever.
- 
-window.onYouTubeIframeAPIReady = function() {
-  try {
-    player = new YT.Player('youtube-player', {
-      width: '200',
-      height: '200',
-
-      playerVars: {
-        autoplay: 1,
-        controls: 0,
-        playsinline: 1,
-       player = new YT.Player('youtube-player', {
-  width: '200',
-  height: '200',
-  videoId: 'https://youtu.be/j2fD8-Vd9dE?si=m0hWu2hW5OFdk4hx',
-  playerVars: {
-    autoplay: 1,
-    controls: 0,
-    playsinline: 1,
-    mute: 1,
-    rel: 0
-  },
-      },
-
-      events: {
-        onReady: function() {
-          ready = true;
-          playBtn.disabled = false;
-          muteBtn.disabled = false;
-
-          player.mute();
-          player.setVolume(65);
-          player.playVideo();
-
-          muted = true;
-          muteBtn.textContent = '🔇';
-          muteBtn.title = 'Unmute music';
-          playBtn.textContent = 'Ⅱ';
-
-          status('กำลังเริ่มเพลงอัตโนมัติ ♡');
+  // YouTube IFrame API calls this after it has loaded.
+  window.onYouTubeIframeAPIReady = function() {
+    try {
+      player = new YT.Player('youtube-player', {
+        width: '200',
+        height: '200',
+        videoId: VIDEO_ID,
+        playerVars: {
+          autoplay: 1,
+          controls: 0,
+          playsinline: 1,
+          rel: 0,
+          enablejsapi: 1
         },
+        events: {
+          onReady: function() {
+            ready = true;
+            playBtn.disabled = false;
+            muteBtn.disabled = false;
 
-        onStateChange: function(e) {
-          if (e.data === YT.PlayerState.PLAYING) {
-            playing = true;
+            // Autoplay muted; visitors can turn sound on themselves.
+            player.mute();
+            player.setVolume(65);
+            player.playVideo();
+            muted = true;
+            muteBtn.textContent = '🔇';
+            muteBtn.title = 'Unmute music';
             playBtn.textContent = 'Ⅱ';
-            status('กำลังเล่นเพลง');
-          } else if (
-            e.data === YT.PlayerState.PAUSED ||
-            e.data === YT.PlayerState.ENDED
-          ) {
-            playing = false;
-            playBtn.textContent = '▶';
-            status('หยุดเพลงชั่วคราว');
+            status('กำลังเริ่มเพลงอัตโนมัติแบบปิดเสียง');
+          },
+          onStateChange: function(event) {
+            if (event.data === YT.PlayerState.PLAYING) {
+              playing = true;
+              playBtn.textContent = 'Ⅱ';
+              status('กำลังเล่นเพลง');
+            } else if (
+              event.data === YT.PlayerState.PAUSED ||
+              event.data === YT.PlayerState.ENDED
+            ) {
+              playing = false;
+              playBtn.textContent = '▶';
+              status(event.data === YT.PlayerState.ENDED ? 'เพลงจบแล้ว' : 'หยุดเพลงชั่วคราว');
+            }
+          },
+          onError: function(event) {
+            playBtn.disabled = false;
+            muteBtn.disabled = true;
+            playBtn.textContent = '!';
+            status('YouTube Error: ' + event.data);
           }
-        },
-
-        onError: function(e) {
-          playBtn.disabled = false;
-          muteBtn.disabled = true;
-          playBtn.textContent = '!';
-          status('YouTube Error: ' + e.data);
         }
-      }
-    });
+      });
+    } catch (error) {
+      playBtn.disabled = false;
+      playBtn.textContent = '!';
+      status('สร้าง YouTube Player ไม่สำเร็จ');
+      console.error(error);
+    }
+  };
 
-  } catch(err) {
+  // Define the callback first, then load the API once.
+  const api = document.createElement('script');
+  api.src = 'https://www.youtube.com/iframe_api';
+  api.onerror = function() {
+    apiFailed = true;
     playBtn.disabled = false;
+    muteBtn.disabled = true;
     playBtn.textContent = '!';
-    status('สร้าง YouTube Player ไม่สำเร็จ');
-  }
-};
-
-  // Load API only after the callback above exists.
-  const api=document.createElement('script');
-  api.src='https://www.youtube.com/iframe_api';
-  api.onerror=function(){
-    apiFailed=true;
-    playBtn.disabled=false;
-    playBtn.textContent='!';
     status('โหลด YouTube ไม่สำเร็จ ตรวจอินเทอร์เน็ตหรือส่วนขยายบล็อกโฆษณา');
   };
   document.head.appendChild(api);
 
-  playBtn.addEventListener('click',function(){
-    if(!ready || !player){
-      status(apiFailed?'โหลด YouTube ไม่สำเร็จ':'กำลังเชื่อมต่อ YouTube');
+  playBtn.addEventListener('click', function() {
+    if (!ready || !player) {
+      status(apiFailed ? 'โหลด YouTube ไม่สำเร็จ' : 'กำลังเชื่อมต่อ YouTube');
       return;
     }
-    if(playing){
+    if (playing) {
       player.pauseVideo();
-      return;
-    }
-    // A direct click is needed for audible playback in modern browsers.
-    player.unMute();
-    player.setVolume(65);
-    muted=false;
-    muteBtn.textContent='🔊';
-    muteBtn.title='Mute music';
-    player.playVideo();
-    status('กำลังเริ่มเพลง');
-  });
-
-  muteBtn.addEventListener('click',function(){
-    if(!ready || !player)return;
-    if(muted){
+    } else {
       player.unMute();
       player.setVolume(65);
-      muted=false;
-      this.textContent='🔊';
-      this.title='Mute music';
-    }else{
-      player.mute();
-      muted=true;
-      this.textContent='🔇';
-      this.title='Unmute music';
+      muted = false;
+      muteBtn.textContent = '🔊';
+      muteBtn.title = 'Mute music';
+      player.playVideo();
+      status('กำลังเริ่มเพลง');
     }
   });
-})();
-</script>
-<script>
-(function(){
-  let player=null, ready=false, playing=false, muted=true;
-  const playBtn=document.getElementById('music-toggle');
-  const muteBtn=document.getElementById('mute-toggle');
-  const setStatus=(message)=>{playBtn.title=message;};
-  playBtn.disabled=true; muteBtn.disabled=true;
 
-  window.onYouTubeIframeAPIReady=function(){
-    player=new YT.Player('youtube-player',{
-      width:'200',height:'200',videoId:'ZrPE-8vPPRQ',
-      playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,rel:0,enablejsapi:1},
-      events:{
-        onReady:function(){
-          ready=true;
-          playBtn.disabled=false; muteBtn.disabled=false;
-          setStatus('พร้อมเล่นเพลง');
-        },
-        onStateChange:function(e){
-          if(e.data===YT.PlayerState.PLAYING){
-            playing=true;playBtn.textContent='Ⅱ';playBtn.title='Pause music';
-          }else if(e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.ENDED){
-            playing=false;playBtn.textContent='▶';playBtn.title='Play music';
-          }
-        },
-        onError:function(e){
-          playBtn.textContent='!';playBtn.title='YouTube ไม่อนุญาตให้เล่นเพลงนี้ (error '+e.data+')';
-        }
-      }
-    });
-  };
-
-  playBtn.addEventListener('click',function(){
-    if(!ready||!player){playBtn.title='กำลังเชื่อมต่อ YouTube';return;}
-    if(playing){player.pauseVideo();return;}
-    // User gesture starts playback; begin muted only if the browser blocks audible autoplay.
-    player.unMute(); player.setVolume(65); muted=false; muteBtn.textContent='🔊';muteBtn.title='Mute music';
-    player.playVideo();
-  });
-  muteBtn.addEventListener('click',function(){
-    if(!ready||!player)return;
-    if(muted){player.unMute();player.setVolume(65);muted=false;this.textContent='🔊';this.title='Mute music';}
-    else{player.mute();muted=true;this.textContent='🔇';this.title='Unmute music';}
+  muteBtn.addEventListener('click', function() {
+    if (!ready || !player) return;
+    if (muted) {
+      player.unMute();
+      player.setVolume(65);
+      muted = false;
+      this.textContent = '🔊';
+      this.title = 'Mute music';
+    } else {
+      player.mute();
+      muted = true;
+      this.textContent = '🔇';
+      this.title = 'Unmute music';
+    }
   });
 })();
 </script>
