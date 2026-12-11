@@ -595,51 +595,73 @@ init();
 })();
 </script>
 <script>
-/* Photo Booth: three fixed frames, 3 uploads, drag/zoom, PNG export */
+/* Photo Booth: three fixed frames, transparent photo windows, drag/zoom, PNG export */
 (function(){
  let W=600,H=1800;
  const FRAMES={
   report:{src:'./Photobooth.png',name:'Cooheart Report',slots:[[[42,496],[558,496],[558,866],[42,866]],[[42,885],[558,885],[558,1255],[42,1255]],[[42,1276],[558,1276],[558,1646],[42,1646]]]},
-  scrapbook:{src:'./Photobooth (2).png',name:'Christmas Scrapbook',nativeSize:[722,2048],slots:[[[145,193],[557,226],[526,624],[111,601]],[[143,789],[575,758],[604,1305],[174,1329]],[[82,1466],[543,1486],[519,1863],[65,1847]]]},
+  scrapbook:{src:'./Photobooth (2).png',name:'Christmas Scrapbook',slots:[
+   [[140,202],[550,232],[520,606],[113,581]],
+   [[145,785],[566,756],[597,1290],[180,1303]],
+   [[88,1473],[535,1496],[500,1875],[65,1855]]
+  ]},
   mycooheart:{src:'./Photobooth (3).png',name:'My Cooheart',slots:[[[94,529],[506,529],[506,836],[94,836]],[[94,900],[506,900],[506,1207],[94,1207]],[[94,1270],[506,1270],[506,1576],[94,1576]]]}
  };
  const canvas=document.getElementById('boothCanvas'),ctx=canvas.getContext('2d'),status=document.getElementById('boothStatus');
  const state=[0,1,2].map(()=>({img:null,zoom:1,panX:0,panY:0}));
- let frameKey='report',frameImg=null,drag=null;
+ let frameKey='report',frameImg=null,frameOverlay=null,drag=null;
  const say=t=>status.textContent=t;
  const frameButtons=[...document.querySelectorAll('[data-frame]')];
+ function pathPoly(c,poly){c.beginPath();c.moveTo(poly[0][0],poly[0][1]);poly.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();}
+ function makeOverlay(){
+  // The supplied scrapbook artwork has a pale checkerboard baked into its photo windows.
+  // Remove only the three window interiors so the photos sit UNDER the original frame artwork.
+  frameOverlay=document.createElement('canvas');frameOverlay.width=W;frameOverlay.height=H;
+  const oc=frameOverlay.getContext('2d');oc.drawImage(frameImg,0,0,W,H);
+  oc.save();oc.globalCompositeOperation='destination-out';
+  FRAMES[frameKey].slots.forEach(poly=>{pathPoly(oc,poly);oc.fill();});
+  oc.restore();
+ }
  function loadFrame(key){
-  frameKey=key;
-  const f=FRAMES[key];
-  frameImg=new Image();
+  frameKey=key;const f=FRAMES[key];frameImg=new Image();frameOverlay=null;
   frameImg.onload=()=>{
-   W=frameImg.naturalWidth;
-   H=frameImg.naturalHeight;
-   canvas.width=W;
-   canvas.height=H;
-   if(!f.nativeSize){
-    const sx=W/600,sy=H/1800;
-    f.slots=f.slots.map(poly=>poly.map(([x,y])=>[x*sx,y*sy]));
-    f.nativeSize=[W,H];
-   }
-   draw();
+   W=frameImg.naturalWidth;H=frameImg.naturalHeight;
+   canvas.width=W;canvas.height=H;
+   // Frame coordinates are authored in the original artwork's pixel dimensions.
+   // Scale only when a frame asset has a different native size.
+   const baseSizes={report:[600,1800],scrapbook:[722,2048],mycooheart:[600,1800]};
+   const [baseW,baseH]=baseSizes[key];
+   if(W!==baseW||H!==baseH){const sx=W/baseW,sy=H/baseH;f.slots=f.slots.map(poly=>poly.map(([x,y])=>[x*sx,y*sy]));baseSizes[key]=[W,H];}
+   makeOverlay();draw();say('เลือก '+f.name+' แล้ว');
   };
   frameImg.onerror=()=>say('โหลดไฟล์เฟรมไม่สำเร็จ ตรวจชื่อไฟล์ใน GitHub');
   frameImg.src=f.src;
   frameButtons.forEach(b=>b.classList.toggle('active',b.dataset.frame===key));
  }
  function bounds(poly){const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
- function pathPoly(c,poly){c.beginPath();c.moveTo(poly[0][0],poly[0][1]);poly.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();}
- function drawPhoto(c,img,poly,s){const b=bounds(poly);const base=Math.min(b.w/img.width,b.h/img.height);const scale=base*s.zoom;const dw=img.width*scale,dh=img.height*scale;c.save();pathPoly(c,poly);c.clip();c.drawImage(img,b.x+(b.w-dw)/2+s.panX,b.y+(b.h-dh)/2+s.panY,dw,dh);c.restore();}
- function draw(){ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const f=FRAMES[frameKey];if(!frameImg||!frameImg.complete||!frameImg.naturalWidth)return;
-  // Draw the fixed frame, then replace only its three sample-photo windows.
-  ctx.drawImage(frameImg,0,0,W,H);
-  f.slots.forEach((poly,i)=>{ctx.save();pathPoly(ctx,poly);ctx.clip();ctx.fillStyle='#f5f0e7';ctx.fillRect(0,0,W,H);if(state[i].img)drawPhoto(ctx,state[i].img,poly,state[i]);ctx.restore();});
-  // Preview-only selection outline shows which slot is being edited.
+ function drawPhoto(c,img,poly,s){
+  const b=bounds(poly);
+  // Start with CONTAIN: show the whole uploaded photo rather than cropping it automatically.
+  const base=Math.min(b.w/img.width,b.h/img.height),scale=base*s.zoom;
+  const dw=img.width*scale,dh=img.height*scale;
+  c.save();pathPoly(c,poly);c.clip();
+  c.drawImage(img,b.x+(b.w-dw)/2+s.panX,b.y+(b.h-dh)/2+s.panY,dw,dh);
+  c.restore();
+ }
+ function draw(){
+  ctx.clearRect(0,0,W,H);if(!frameImg||!frameImg.complete||!frameImg.naturalWidth)return;
+  const f=FRAMES[frameKey];
+  // Draw photos first, then the frame overlay; original borders, bows and stickers stay on top.
+  f.slots.forEach((poly,i)=>{if(state[i].img)drawPhoto(ctx,state[i].img,poly,state[i]);});
+  if(frameOverlay)ctx.drawImage(frameOverlay,0,0,W,H);
   if(drag&&drag.index!==undefined){ctx.save();ctx.strokeStyle='#f2d48c';ctx.lineWidth=3;pathPoly(ctx,f.slots[drag.index]);ctx.stroke();ctx.restore();}
  }
  frameButtons.forEach(b=>b.addEventListener('click',()=>loadFrame(b.dataset.frame)));
- document.querySelectorAll('[data-photo-file]').forEach(input=>input.addEventListener('change',()=>{const i=+input.dataset.photoFile,file=input.files&&input.files[0];if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>15*1024*1024){say('เลือก JPG, PNG หรือ WEBP ขนาดไม่เกิน 15 MB');input.value='';return;}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{state[i]={img:im,zoom:1,panX:0,panY:0};document.querySelector('[data-photo-zoom="'+i+'"]').value=1;draw();say('เพิ่มรูปช่อง '+(i+1)+' แล้ว');};im.onerror=()=>say('เปิดรูปไม่ได้ กรุณาลองใหม่');im.src=r.result;};r.readAsDataURL(file);}));
+ document.querySelectorAll('[data-photo-file]').forEach(input=>input.addEventListener('change',()=>{
+  const i=+input.dataset.photoFile,file=input.files&&input.files[0];if(!file)return;
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>15*1024*1024){say('เลือก JPG, PNG หรือ WEBP ขนาดไม่เกิน 15 MB');input.value='';return;}
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{state[i]={img:im,zoom:1,panX:0,panY:0};document.querySelector('[data-photo-zoom="'+i+'"]').value=1;draw();say('เพิ่มรูปช่อง '+(i+1)+' แล้ว');};im.onerror=()=>say('เปิดรูปไม่ได้ กรุณาลองใหม่');im.src=r.result;};r.readAsDataURL(file);
+ }));
  document.querySelectorAll('[data-photo-zoom]').forEach(range=>range.addEventListener('input',()=>{const i=+range.dataset.photoZoom;state[i].zoom=+range.value;draw();}));
  document.querySelectorAll('[data-reset-slot]').forEach(btn=>btn.addEventListener('click',()=>{const i=+btn.dataset.resetSlot;state[i]={img:null,zoom:1,panX:0,panY:0};document.querySelector('[data-photo-file="'+i+'"]').value='';document.querySelector('[data-photo-zoom="'+i+'"]').value=1;draw();say('รีเซ็ตรูปช่อง '+(i+1)+' แล้ว');}));
  document.getElementById('resetPhotoBooth').addEventListener('click',()=>{state.forEach((_,i)=>{state[i]={img:null,zoom:1,panX:0,panY:0};document.querySelector('[data-photo-file="'+i+'"]').value='';document.querySelector('[data-photo-zoom="'+i+'"]').value=1;});draw();say('ล้างรูปทั้งหมดแล้ว');});
@@ -648,7 +670,13 @@ init();
  canvas.addEventListener('pointerdown',e=>{const p=point(e),polys=FRAMES[frameKey].slots;const i=polys.findIndex(poly=>inPoly(p,poly));if(i<0||!state[i].img)return;drag={index:i,x:p.x,y:p.y};canvas.classList.add('dragging');canvas.setPointerCapture(e.pointerId);e.preventDefault();});
  canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e),s=state[drag.index];s.panX+=p.x-drag.x;s.panY+=p.y-drag.y;drag.x=p.x;drag.y=p.y;draw();});
  function stop(e){drag=null;canvas.classList.remove('dragging');draw();if(e&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
- document.getElementById('downloadPhotoBooth').addEventListener('click',()=>{if(state.some(s=>!s.img)){say('กรุณาอัปโหลดรูปให้ครบทั้ง 3 ช่องก่อนดาวน์โหลด');return;}if(!frameImg||!frameImg.complete||!frameImg.naturalWidth){say('กำลังโหลดเฟรม กรุณารอสักครู่');return;}const out=document.createElement('canvas');out.width=W*2;out.height=H*2;const c=out.getContext('2d');c.scale(2,2);const f=FRAMES[frameKey];c.drawImage(frameImg,0,0,W,H);f.slots.forEach((poly,i)=>{c.save();pathPoly(c,poly);c.clip();c.fillStyle='#f5f0e7';c.fillRect(0,0,W,H);drawPhoto(c,state[i].img,poly,state[i]);c.restore();});out.toBlob(blob=>{if(!blob){say('สร้าง PNG ไม่สำเร็จ');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Cooheart-'+f.name.replace(/\s+/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say('ดาวน์โหลด '+f.name+' เรียบร้อยแล้ว ♡');},'image/png');});
+ document.getElementById('downloadPhotoBooth').addEventListener('click',()=>{
+  if(state.some(s=>!s.img)){say('กรุณาอัปโหลดรูปให้ครบทั้ง 3 ช่องก่อนดาวน์โหลด');return;}
+  if(!frameImg||!frameImg.complete||!frameImg.naturalWidth||!frameOverlay){say('กำลังโหลดเฟรม กรุณารอสักครู่');return;}
+  const out=document.createElement('canvas');out.width=W*2;out.height=H*2;const c=out.getContext('2d');c.scale(2,2);
+  FRAMES[frameKey].slots.forEach((poly,i)=>drawPhoto(c,state[i].img,poly,state[i]));c.drawImage(frameOverlay,0,0,W,H);
+  out.toBlob(blob=>{if(!blob){say('สร้าง PNG ไม่สำเร็จ');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Cooheart-'+FRAMES[frameKey].name.replace(/\s+/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say('ดาวน์โหลด '+FRAMES[frameKey].name+' เรียบร้อยแล้ว ♡');},'image/png');
+ });
  document.getElementById('openPhotoBooth').addEventListener('click',()=>{document.getElementById('photoBoothModal').classList.add('show');draw();});
  loadFrame('report');
 })();
