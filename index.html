@@ -426,60 +426,71 @@ init();
 
   // Define the callback BEFORE loading the YouTube API. This avoids the
   // callback race that left the play button spinning forever.
-  window.onYouTubeIframeAPIReady=function(){
-    try{
-      player=new YT.Player('youtube-player',{
-        width:'200',height:'200',player=new YT.Player('youtube-player',{
-  width:'200',
-  height:'200',
-  playerVars:{
-    autoplay:1,
-    controls:0,
-    playsinline:1,
-    listType:'playlist',
-    list:'https://youtube.com/playlist?list=RDEMwiBBVcp0oRKEGcrAFi_vRQ&playnext=1&si=cLs2jWbBNnag4Gw0',
-    loop:1
-  },
-        playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,rel:0,enablejsapi:1},
-        events:{
-          onReady:function(){
-            ready=true;
-            playBtn.disabled=false;
-            muteBtn.disabled=false;
-            // Attempt muted autoplay. Browsers generally block autoplay with sound.
-            player.mute();
-            player.playVideo();
-            muted=true;
-            muteBtn.textContent='🔇';
-            muteBtn.title='Unmute music';
-            playBtn.textContent='…';
-            status('กำลังเริ่มเพลงอัตโนมัติแบบปิดเสียง');
-          },
-          onStateChange:function(e){
-            if(e.data===YT.PlayerState.PLAYING){
-              playing=true;
-              playBtn.textContent='Ⅱ';
-              status('กำลังเล่นเพลง');
-            }else if(e.data===YT.PlayerState.PAUSED || e.data===YT.PlayerState.ENDED){
-              playing=false;
-              playBtn.textContent='▶';
-              status(e.data===YT.PlayerState.ENDED?'เพลงจบแล้ว':'หยุดเพลงชั่วคราว');
-            }
-          },
-          onError:function(e){
-            playBtn.disabled=false;
-            muteBtn.disabled=true;
-            playBtn.textContent='!';
-            status('YouTube เล่นวิดีโอนี้ไม่ได้ (Error '+e.data+')');
+ 
+window.onYouTubeIframeAPIReady = function() {
+  try {
+    player = new YT.Player('youtube-player', {
+      width: '200',
+      height: '200',
+
+      playerVars: {
+        autoplay: 1,
+        controls: 0,
+        playsinline: 1,
+        listType: 'playlist',
+        list: 'RDEMwiBBVcp0oRKEGcrAFi_vRQ',
+        loop: 1,
+        rel: 0
+      },
+
+      events: {
+        onReady: function() {
+          ready = true;
+          playBtn.disabled = false;
+          muteBtn.disabled = false;
+
+          player.mute();
+          player.setVolume(65);
+          player.playVideo();
+
+          muted = true;
+          muteBtn.textContent = '🔇';
+          muteBtn.title = 'Unmute music';
+          playBtn.textContent = 'Ⅱ';
+
+          status('กำลังเริ่มเพลงอัตโนมัติ ♡');
+        },
+
+        onStateChange: function(e) {
+          if (e.data === YT.PlayerState.PLAYING) {
+            playing = true;
+            playBtn.textContent = 'Ⅱ';
+            status('กำลังเล่นเพลง');
+          } else if (
+            e.data === YT.PlayerState.PAUSED ||
+            e.data === YT.PlayerState.ENDED
+          ) {
+            playing = false;
+            playBtn.textContent = '▶';
+            status('หยุดเพลงชั่วคราว');
           }
+        },
+
+        onError: function(e) {
+          playBtn.disabled = false;
+          muteBtn.disabled = true;
+          playBtn.textContent = '!';
+          status('YouTube Error: ' + e.data);
         }
-      });
-    }catch(err){
-      playBtn.disabled=false;
-      playBtn.textContent='!';
-      status('สร้าง YouTube Player ไม่สำเร็จ');
-    }
-  };
+      }
+    });
+
+  } catch(err) {
+    playBtn.disabled = false;
+    playBtn.textContent = '!';
+    status('สร้าง YouTube Player ไม่สำเร็จ');
+  }
+};
 
   // Load API only after the callback above exists.
   const api=document.createElement('script');
