@@ -264,11 +264,10 @@
 
 
 /* Cooheart Christmas Photo Booth */
-
-/* Photo Booth call-to-action: visible activity entry below the hero */
-.photo-booth-promo{max-width:760px;margin:18px auto 22px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid #e5c98299;border-radius:18px;background:linear-gradient(115deg,rgba(9,28,65,.94),rgba(30,58,101,.88));box-shadow:0 12px 32px #0003,inset 0 0 24px #f7d98b0b}
-.photo-booth-promo-copy{min-width:0}.photo-booth-promo-copy>span{font-size:9px;letter-spacing:.2em;font-weight:850;color:#f7d98b}.photo-booth-promo-copy h2{font: bold clamp(18px,3vw,25px) Georgia,serif;color:#fff0c7;margin:5px 0}.photo-booth-promo-copy p{font-size:12px;color:#f4e6c8;margin:0;line-height:1.6}.photo-booth-open{flex:none;border:1px solid #ffe7a5;background:linear-gradient(135deg,#ffe6a0,#d7a94e);color:#302449;border-radius:99px;padding:12px 18px;font-size:13px;font-weight:900;box-shadow:0 5px 16px #0003}
-@media(max-width:600px){.photo-booth-promo{margin:14px 2px 18px;padding:15px;align-items:stretch;flex-direction:column;text-align:center;gap:12px}.photo-booth-promo-copy p{font-size:11px}.photo-booth-open{width:100%;padding:13px}}
+.photo-booth-bottom{display:flex;justify-content:center;margin:28px auto 22px;padding:0 14px}
+.photo-booth-open{border:1px solid #ffe7a5;background:linear-gradient(135deg,#ffe6a0,#d7a94e);color:#302449;border-radius:99px;padding:13px 30px;font-size:13px;font-weight:900;letter-spacing:.08em;box-shadow:0 7px 22px #0004;cursor:pointer;transition:transform .2s,filter .2s}
+.photo-booth-open:hover{transform:translateY(-2px);filter:brightness(1.06)}
+@media(max-width:600px){.photo-booth-bottom{margin:22px auto 18px}.photo-booth-open{width:min(100%,280px);padding:14px 20px}}
 #photoBoothModal{z-index:25}
 .booth-dialog{width:min(100%,900px);max-height:94vh;overflow:auto;background:#fff8eb;color:#59454b;border-radius:22px;padding:18px;box-shadow:0 20px 80px #0009}
 .booth-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
@@ -309,10 +308,6 @@
 <div class="wrap" id="publicPage">
  <div class="topbar"><div class="brand"><div class="brand-mark" id="brandMark">🌻</div><span id="brandName">COOHEART FAN PROJECT</span></div><div class="top-actions"><button class="ghost" id="openAbout">ABOUT</button><button class="ghost" id="openAdmin">ADMIN</button><div class="music-top-controls" id="music-player"><span class="music-top-label">♫ MUSIC</span><button type="button" id="music-toggle" class="ghost music-btn" aria-label="Play music" title="Play">▶</button><button type="button" id="mute-toggle" class="ghost music-btn" aria-label="Mute music" title="Mute">🔊</button></div></div></div>
  <header class="hero"><div class="eyebrow" id="eyebrow">✦ A SPECIAL CHRISTMAS FAN PROJECT ✦</div><h1 id="projectTitle">A Christmas Wish</h1><p id="projectSubtitle">For Cooheart ♡ · A little world made with love by fans.</p></header>
- <section class="photo-booth-promo" aria-label="Create a Christmas Photo Booth memory">
-  <div class="photo-booth-promo-copy"><span>✦ SPECIAL FAN ACTIVITY ✦</span><h2>Make your own Memory Report</h2><p>ใส่รูปของคุณเองทั้ง 3 ช่อง จัดตำแหน่งได้ตามใจ แล้วดาวน์โหลดเก็บไว้เป็นความทรงจำ</p></div>
-  <button class="photo-booth-open" id="openPhotoBooth" type="button">สร้างรูป Photo Booth <span aria-hidden="true">↗</span></button>
- </section>
  <section class="christmas-scene" aria-label="Cooheart Christmas tree">
    <div class="scene-side scene-left">
      <div class="polaroid-card">
@@ -334,6 +329,9 @@
  </section>
  <div class="tree-actions"><button class="primary" id="hangBtn">＋ Hang your love</button><button class="secondary" id="galleryBtn">View all ornaments</button></div>
  <div class="scene-bottom"><span>✧</span><span>✿</span><span>❄</span><span>✦</span><span>❄</span><span>✿</span><span>✧</span></div>
+ <div class="photo-booth-bottom">
+  <button class="photo-booth-open" id="openPhotoBooth" type="button">PHOTO BOOTH <span aria-hidden="true">↗</span></button>
+ </div>
  <footer class="footer"><span id="footerText">A little Christmas world made with love for Cooheart</span><br>Made with love by fans · Please share kindness ♡</footer>
 </div>
 <div class="modal" id="uploadModal"><div class="dialog"><h2>Hang your love ♡</h2><p>เพิ่มรูปภาพหรือฝากข้อความ แล้วนำไปแขวนบนต้นคริสต์มาสของพวกเรา</p><div class="field"><label>ชื่อเล่น / Username *</label><input id="nickname" maxlength="30" placeholder="Your name"></div><div class="field"><label>ข้อความ (ใส่ข้อความหรือรูปอย่างน้อยหนึ่งอย่าง) *</label><textarea id="message" maxlength="300" placeholder="Write a little wish..."></textarea></div><div class="field"><label>รูปภาพ (ไม่บังคับ)</label><input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp"><div class="filehint">JPG, PNG หรือ WEBP · ไม่เกิน 5 MB · รูปที่ส่งจะเปิดให้ผู้เข้าชมเว็บไซต์เห็น</div><img id="photoPreview" class="preview hidden" alt="preview"></div><div class="field"><label>รูปแบบของแขวน</label><select id="ornamentType"><option value="photo">ลูกบอลรูปภาพ / Polaroid</option><option value="message">การ์ดข้อความ</option><option value="heart">หัวใจ</option><option value="star">ดาว</option><option value="gift">ของขวัญ</option></select></div><div class="status" id="uploadStatus"></div><div class="dialog-actions"><button class="lightbtn" data-close="uploadModal">ยกเลิก</button><button class="darkbtn" id="submitOrnament">Hang on the tree</button></div></div></div>
