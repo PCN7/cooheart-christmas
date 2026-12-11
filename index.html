@@ -408,7 +408,110 @@ init();
 </script>
 
 
-<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+(function(){
+  let player=null, ready=false, playing=false, muted=true, apiFailed=false;
+  const playBtn=document.getElementById('music-toggle');
+  const muteBtn=document.getElementById('mute-toggle');
+
+  function status(message){
+    playBtn.title=message;
+    muteBtn.title=message;
+  }
+
+  playBtn.disabled=true;
+  muteBtn.disabled=true;
+  playBtn.textContent='…';
+  status('กำลังโหลด YouTube Player');
+
+  // Define the callback BEFORE loading the YouTube API. This avoids the
+  // callback race that left the play button spinning forever.
+  window.onYouTubeIframeAPIReady=function(){
+    try{
+      player=new YT.Player('youtube-player',{
+        width:'200',height:'200',videoId:'ZrPE-8vPPRQ',
+        playerVars:{autoplay:0,controls:0,playsinline:1,rel:0,enablejsapi:1},
+        events:{
+          onReady:function(){
+            ready=true;
+            playBtn.disabled=false;
+            muteBtn.disabled=false;
+            playBtn.textContent='▶';
+            status('พร้อมเล่นเพลง');
+          },
+          onStateChange:function(e){
+            if(e.data===YT.PlayerState.PLAYING){
+              playing=true;
+              playBtn.textContent='Ⅱ';
+              status('กำลังเล่นเพลง');
+            }else if(e.data===YT.PlayerState.PAUSED || e.data===YT.PlayerState.ENDED){
+              playing=false;
+              playBtn.textContent='▶';
+              status(e.data===YT.PlayerState.ENDED?'เพลงจบแล้ว':'หยุดเพลงชั่วคราว');
+            }
+          },
+          onError:function(e){
+            playBtn.disabled=false;
+            muteBtn.disabled=true;
+            playBtn.textContent='!';
+            status('YouTube เล่นวิดีโอนี้ไม่ได้ (Error '+e.data+')');
+          }
+        }
+      });
+    }catch(err){
+      playBtn.disabled=false;
+      playBtn.textContent='!';
+      status('สร้าง YouTube Player ไม่สำเร็จ');
+    }
+  };
+
+  // Load API only after the callback above exists.
+  const api=document.createElement('script');
+  api.src='https://www.youtube.com/iframe_api';
+  api.onerror=function(){
+    apiFailed=true;
+    playBtn.disabled=false;
+    playBtn.textContent='!';
+    status('โหลด YouTube ไม่สำเร็จ ตรวจอินเทอร์เน็ตหรือส่วนขยายบล็อกโฆษณา');
+  };
+  document.head.appendChild(api);
+
+  playBtn.addEventListener('click',function(){
+    if(!ready || !player){
+      status(apiFailed?'โหลด YouTube ไม่สำเร็จ':'กำลังเชื่อมต่อ YouTube');
+      return;
+    }
+    if(playing){
+      player.pauseVideo();
+      return;
+    }
+    // A direct click is needed for audible playback in modern browsers.
+    player.unMute();
+    player.setVolume(65);
+    muted=false;
+    muteBtn.textContent='🔊';
+    muteBtn.title='Mute music';
+    player.playVideo();
+    status('กำลังเริ่มเพลง');
+  });
+
+  muteBtn.addEventListener('click',function(){
+    if(!ready || !player)return;
+    if(muted){
+      player.unMute();
+      player.setVolume(65);
+      muted=false;
+      this.textContent='🔊';
+      this.title='Mute music';
+    }else{
+      player.mute();
+      muted=true;
+      this.textContent='🔇';
+      this.title='Unmute music';
+    }
+  });
+})();
+</script>
 <script>
 (function(){
   let player=null, ready=false, playing=false, muted=true;
