@@ -295,6 +295,65 @@
 .booth-reset{border:1px solid #e4cfd0;background:#fff;color:#8f6974;border-radius:99px;padding:10px 16px;cursor:pointer}
 @media(max-width:680px){.booth-dialog{padding:13px}.booth-layout{grid-template-columns:1fr;gap:13px}.booth-preview-wrap{width:min(72%,290px);grid-row:1}.booth-head h2{font-size:20px}.booth-frame-choice img{height:112px}}
 
+
+
+/* Mobile responsive Photo Booth layout */
+@media (max-width: 680px){
+  #photoBoothModal{
+    align-items:flex-start!important;
+    justify-content:center!important;
+    padding:0!important;
+    overflow:hidden!important;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+  #photoBoothModal .booth-dialog{
+    width:100%!important;
+    max-width:none!important;
+    height:100vh!important;
+    height:100dvh!important;
+    max-height:100vh!important;
+    max-height:100dvh!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch;
+    border-radius:0!important;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom))!important;
+    box-shadow:none!important;
+  }
+  .booth-head{position:sticky;top:calc(-1 * max(12px, env(safe-area-inset-top)));z-index:5;background:#fff8eb;padding:8px 0 10px;margin:0 0 10px}
+  .booth-head h2{font-size:19px;line-height:1.2}
+  .booth-head .eyebrow{font-size:9px;letter-spacing:.16em}
+  .booth-head .lightbtn{flex:0 0 auto;padding:9px 13px}
+  .booth-frames{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+  .booth-frame-choice{min-width:0;padding:5px 4px;border-radius:10px;font-size:10px;line-height:1.25;overflow-wrap:anywhere}
+  .booth-frame-choice img{height:clamp(76px,23vw,112px);width:100%;object-fit:contain;margin-bottom:4px;border-radius:6px}
+  .booth-layout{display:flex!important;flex-direction:column!important;gap:12px!important;align-items:stretch!important}
+  .booth-preview-wrap{order:0;width:min(100%,360px)!important;max-width:360px!important;margin:0 auto!important}
+  .booth-preview-label{font-size:10px;margin-bottom:5px}
+  #boothCanvas{width:100%!important;height:auto!important;max-height:none!important;touch-action:none!important}
+  .booth-controls{order:1;width:100%;display:grid;grid-template-columns:1fr;gap:8px}
+  .booth-help{font-size:11px;line-height:1.55;margin:0 0 2px}
+  .booth-slot-control{padding:10px;border-radius:11px}
+  .booth-slot-control strong{font-size:12px;margin-bottom:6px}
+  .booth-slot-control input[type=file]{display:block;width:100%;max-width:100%;font-size:13px;min-height:36px}
+  .booth-slot-control input[type=range]{width:100%;height:30px;touch-action:pan-x}
+  .booth-slot-control label{display:block;font-size:13px;margin-top:7px}
+  .booth-slot-control .slot-actions{margin-top:4px}
+  .booth-mini-btn{min-height:34px;padding:7px 13px}
+  .booth-footer{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin:12px 0 6px}
+  .booth-footer button{width:100%;min-height:44px;padding:11px 8px;font-size:13px}
+  #boothStatus{font-size:12px;line-height:1.5;padding-bottom:8px}
+}
+@media(max-width:380px){
+  #photoBoothModal .booth-dialog{padding-left:9px!important;padding-right:9px!important}
+  .booth-head h2{font-size:17px}
+  .booth-frame-choice{font-size:9px}
+  .booth-frame-choice img{height:78px}
+  .booth-preview-wrap{width:min(100%,320px)!important}
+  .booth-slot-control{padding:9px}
+}
+
 </style></head>
 <body>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
@@ -706,7 +765,7 @@ scrapbook:{
    // across the uploaded photo in the live preview and exported PNG.
    const cx=(r0[0]+r1[0]+r2[0])/3;
    const cy=(r0[1]+r1[1]+r2[1])/3;
-   const seamOverlap=3.0;
+   const seamOverlap=1.25;
    const clipTri=dstTri.map(([x,y])=>{
     const dx=x-cx,dy=y-cy,len=Math.hypot(dx,dy)||1;
     return [x+dx/len*seamOverlap,y+dy/len*seamOverlap];
