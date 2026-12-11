@@ -595,78 +595,59 @@ init();
 })();
 </script>
 <script>
-/* Photo Booth: three fixed frames, transparent photo windows, drag/zoom, PNG export */
+/* Photo Booth: photos behind the original transparent PNG frame */
 (function(){
- let W=600,H=1800;
+ const BASE_W=722, BASE_H=2048;
  const FRAMES={
-  report:{src:'./Photobooth.png',name:'Cooheart Report',baseSize:[722,2048],slots:[
+  report:{src:'./Photobooth.png',name:'Cooheart Report',baseSize:[BASE_W,BASE_H],slots:[
    [[51,562],[671,562],[671,982],[51,982]],
    [[51,1008],[671,1008],[671,1428],[51,1428]],
    [[51,1456],[671,1456],[671,1875],[51,1875]]
   ]},
-  scrapbook:{src:'./Photobooth (2).png',name:'Christmas Scrapbook',baseSize:[722,2048],slots:[
-   /* ช่องบน: มุมทั้งสี่ตามกรอบจริงของภาพ */
+  scrapbook:{src:'./Photobooth (2).png',name:'Christmas Scrapbook',baseSize:[BASE_W,BASE_H],slots:[
    [[111,193],[587,225],[550,612],[108,603]],
-   /* ช่องกลาง */
    [[139,790],[578,760],[611,1302],[174,1321]],
-   /* ช่องล่าง */
    [[85,1489],[548,1512],[520,1896],[82,1884]]
   ]},
-  mycooheart:{src:'./Photobooth (3).png',name:'My Cooheart',baseSize:[722,2048],slots:[
+  mycooheart:{src:'./Photobooth (3).png',name:'My Cooheart',baseSize:[BASE_W,BASE_H],slots:[
    [[114,603],[609,603],[609,949],[114,949]],
    [[114,1022],[609,1022],[609,1371],[114,1371]],
    [[114,1446],[609,1446],[609,1794],[114,1794]]
   ]}
- };;
- const canvas=document.getElementById('boothCanvas'),ctx=canvas.getContext('2d'),status=document.getElementById('boothStatus');
+ };
+ const canvas=document.getElementById('boothCanvas');
+ const ctx=canvas.getContext('2d');
+ const status=document.getElementById('boothStatus');
  const state=[0,1,2].map(()=>({img:null,zoom:1,panX:0,panY:0}));
- let frameKey='report',frameImg=null,frameOverlay=null,drag=null;
+ let W=BASE_W,H=BASE_H,frameKey='report',frameImg=null,renderSlots=[],drag=null,loadToken=0;
  const say=t=>status.textContent=t;
  const frameButtons=[...document.querySelectorAll('[data-frame]')];
- function pathPoly(c,poly){c.beginPath();c.moveTo(poly[0][0],poly[0][1]);poly.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();}
- function makeOverlay(){
-  // The supplied scrapbook artwork has a pale checkerboard baked into its photo windows.
-  // Remove only the three window interiors so the photos sit UNDER the original frame artwork.
-  frameOverlay=document.createElement('canvas');frameOverlay.width=W;frameOverlay.height=H;
-  const oc=frameOverlay.getContext('2d');oc.drawImage(frameImg,0,0,W,H);
-  oc.save();oc.globalCompositeOperation='destination-out';
-  FRAMES[frameKey].renderSlots.forEach(poly=>{pathPoly(oc,poly);oc.fill();});
-  oc.restore();
+
+ function pathPoly(c,poly){
+  c.beginPath();c.moveTo(poly[0][0],poly[0][1]);
+  poly.slice(1).forEach(p=>c.lineTo(p[0],p[1]));
+  c.closePath();
  }
- let frameLoadToken=0;
- function loadFrame(key){
-  frameKey=key;
-  const f=FRAMES[key],token=++frameLoadToken;
-  frameImg=new Image();frameOverlay=null;
-  frameImg.onload=()=>{
-   if(token!==frameLoadToken)return; // ignore an older image if the user switches quickly
-   W=frameImg.naturalWidth;H=frameImg.naturalHeight;
-   canvas.width=W;canvas.height=H;
-   // Always derive scaled points from the untouched source coordinates.
-   // This prevents coordinates from drifting after switching templates repeatedly.
-   const [baseW,baseH]=f.baseSize;
-   const sx=W/baseW,sy=H/baseH;
-   f.renderSlots=f.slots.map(poly=>poly.map(([x,y])=>[x*sx,y*sy]));
-   makeOverlay();draw();say('เลือก '+f.name+' แล้ว');
-  };
-  frameImg.onerror=()=>{if(token===frameLoadToken)say('โหลดไฟล์เฟรมไม่สำเร็จ ตรวจชื่อไฟล์ใน GitHub')};
-  frameImg.src=f.src;
-  frameButtons.forEach(b=>b.classList.toggle('active',b.dataset.frame===key));
+ function bounds(poly){
+  const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
+  return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
  }
- function bounds(poly){const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
+
+ // Render the photo inside its actual quadrilateral opening. The PNG frame itself
+ // remains untouched and is drawn last, so bows, stickers and borders sit above photos.
  function drawPhoto(c,img,poly,s){
   const b=bounds(poly);
-  // Fit the uploaded photo inside a straight local rectangle first,
-  // then warp that rectangle onto the tilted four-corner photo window.
   const local=document.createElement('canvas');
-  local.width=Math.max(1,Math.ceil(b.w));local.height=Math.max(1,Math.ceil(b.h));
+  local.width=Math.max(1,Math.ceil(b.w));
+  local.height=Math.max(1,Math.ceil(b.h));
   const lc=local.getContext('2d');
-  lc.fillStyle='#ffffff';lc.fillRect(0,0,local.width,local.height);
   const base=Math.max(local.width/img.width,local.height/img.height);
-  const scale=base*s.zoom,dw=img.width*scale,dh=img.height*scale;
+  const scale=base*s.zoom;
+  const dw=img.width*scale,dh=img.height*scale;
   lc.drawImage(img,(local.width-dw)/2+s.panX,(local.height-dh)/2+s.panY,dw,dh);
 
-  const warped=document.createElement('canvas');warped.width=W;warped.height=H;
+  const warped=document.createElement('canvas');
+  warped.width=W;warped.height=H;
   const wc=warped.getContext('2d');
   const src=[[0,0],[local.width,0],[local.width,local.height],[0,local.height]];
   function triangle(srcTri,dstTri){
@@ -683,38 +664,126 @@ init();
   triangle([src[0],src[2],src[3]],[poly[0],poly[2],poly[3]]);
   c.drawImage(warped,0,0);
  }
+
  function draw(){
-  ctx.clearRect(0,0,W,H);if(!frameImg||!frameImg.complete||!frameImg.naturalWidth)return;
-  const f=FRAMES[frameKey];
-  // Draw photos first, then the frame overlay; original borders, bows and stickers stay on top.
-  f.renderSlots.forEach((poly,i)=>{if(state[i].img)drawPhoto(ctx,state[i].img,poly,state[i]);});
-  if(frameOverlay)ctx.drawImage(frameOverlay,0,0,W,H);
-  if(drag&&drag.index!==undefined){ctx.save();ctx.strokeStyle='#f2d48c';ctx.lineWidth=3;pathPoly(ctx,f.slots[drag.index]);ctx.stroke();ctx.restore();}
+  ctx.clearRect(0,0,W,H);
+  if(!frameImg||!frameImg.complete||!frameImg.naturalWidth)return;
+  renderSlots.forEach((poly,i)=>{
+   if(state[i].img)drawPhoto(ctx,state[i].img,poly,state[i]);
+  });
+  // IMPORTANT: draw the original PNG over the photos; do not erase/cut holes from it.
+  ctx.drawImage(frameImg,0,0,W,H);
+  if(drag&&drag.index!==undefined){
+   ctx.save();ctx.strokeStyle='#f2d48c';ctx.lineWidth=3;
+   pathPoly(ctx,renderSlots[drag.index]);ctx.stroke();ctx.restore();
+  }
  }
+
+ function loadFrame(key){
+  frameKey=key;
+  const f=FRAMES[key],token=++loadToken;
+  const img=new Image();
+  img.onload=()=>{
+   if(token!==loadToken)return;
+   frameImg=img;W=img.naturalWidth;H=img.naturalHeight;
+   canvas.width=W;canvas.height=H;
+   const sx=W/f.baseSize[0],sy=H/f.baseSize[1];
+   renderSlots=f.slots.map(poly=>poly.map(([x,y])=>[x*sx,y*sy]));
+   draw();say('เลือก '+f.name+' แล้ว');
+  };
+  img.onerror=()=>{if(token===loadToken)say('โหลดไฟล์เฟรมไม่สำเร็จ ตรวจชื่อไฟล์ใน GitHub')};
+  img.src=f.src;
+  frameButtons.forEach(b=>b.classList.toggle('active',b.dataset.frame===key));
+ }
+
  frameButtons.forEach(b=>b.addEventListener('click',()=>loadFrame(b.dataset.frame)));
  document.querySelectorAll('[data-photo-file]').forEach(input=>input.addEventListener('change',()=>{
   const i=+input.dataset.photoFile,file=input.files&&input.files[0];if(!file)return;
-  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>15*1024*1024){say('เลือก JPG, PNG หรือ WEBP ขนาดไม่เกิน 15 MB');input.value='';return;}
-  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{state[i]={img:im,zoom:1,panX:0,panY:0};document.querySelector('[data-photo-zoom="'+i+'"]').value=1;draw();say('เพิ่มรูปช่อง '+(i+1)+' แล้ว');};im.onerror=()=>say('เปิดรูปไม่ได้ กรุณาลองใหม่');im.src=r.result;};r.readAsDataURL(file);
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>15*1024*1024){
+   say('เลือก JPG, PNG หรือ WEBP ขนาดไม่เกิน 15 MB');input.value='';return;
+  }
+  const r=new FileReader();
+  r.onload=()=>{
+   const im=new Image();
+   im.onload=()=>{
+    state[i]={img:im,zoom:1,panX:0,panY:0};
+    document.querySelector('[data-photo-zoom="'+i+'"]').value=1;
+    draw();say('เพิ่มรูปช่อง '+(i+1)+' แล้ว');
+   };
+   im.onerror=()=>say('เปิดรูปไม่ได้ กรุณาลองใหม่');
+   im.src=r.result;
+  };
+  r.readAsDataURL(file);
  }));
- document.querySelectorAll('[data-photo-zoom]').forEach(range=>range.addEventListener('input',()=>{const i=+range.dataset.photoZoom;state[i].zoom=+range.value;draw();}));
- document.querySelectorAll('[data-reset-slot]').forEach(btn=>btn.addEventListener('click',()=>{const i=+btn.dataset.resetSlot;state[i]={img:null,zoom:1,panX:0,panY:0};document.querySelector('[data-photo-file="'+i+'"]').value='';document.querySelector('[data-photo-zoom="'+i+'"]').value=1;draw();say('รีเซ็ตรูปช่อง '+(i+1)+' แล้ว');}));
- document.getElementById('resetPhotoBooth').addEventListener('click',()=>{state.forEach((_,i)=>{state[i]={img:null,zoom:1,panX:0,panY:0};document.querySelector('[data-photo-file="'+i+'"]').value='';document.querySelector('[data-photo-zoom="'+i+'"]').value=1;});draw();say('ล้างรูปทั้งหมดแล้ว');});
- function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
- function inPoly(p,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a[1]>p.y)!==(b[1]>p.y))&&(p.x<(b[0]-a[0])*(p.y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;}return inside;}
- canvas.addEventListener('pointerdown',e=>{const p=point(e),polys=FRAMES[frameKey].renderSlots;const i=polys.findIndex(poly=>inPoly(p,poly));if(i<0||!state[i].img)return;drag={index:i,x:p.x,y:p.y};canvas.classList.add('dragging');canvas.setPointerCapture(e.pointerId);e.preventDefault();});
- canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e),s=state[drag.index];s.panX+=p.x-drag.x;s.panY+=p.y-drag.y;drag.x=p.x;drag.y=p.y;draw();});
- function stop(e){drag=null;canvas.classList.remove('dragging');draw();if(e&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+ document.querySelectorAll('[data-photo-zoom]').forEach(range=>range.addEventListener('input',()=>{
+  const i=+range.dataset.photoZoom;state[i].zoom=+range.value;draw();
+ }));
+ document.querySelectorAll('[data-reset-slot]').forEach(btn=>btn.addEventListener('click',()=>{
+  const i=+btn.dataset.resetSlot;
+  state[i]={img:null,zoom:1,panX:0,panY:0};
+  document.querySelector('[data-photo-file="'+i+'"]').value='';
+  document.querySelector('[data-photo-zoom="'+i+'"]').value=1;
+  draw();say('รีเซ็ตรูปช่อง '+(i+1)+' แล้ว');
+ }));
+ document.getElementById('resetPhotoBooth').addEventListener('click',()=>{
+  state.forEach((_,i)=>{
+   state[i]={img:null,zoom:1,panX:0,panY:0};
+   document.querySelector('[data-photo-file="'+i+'"]').value='';
+   document.querySelector('[data-photo-zoom="'+i+'"]').value=1;
+  });
+  draw();say('ล้างรูปทั้งหมดแล้ว');
+ });
+ function point(e){
+  const r=canvas.getBoundingClientRect();
+  return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};
+ }
+ function inPoly(p,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+   const a=poly[i],b=poly[j];
+   if(((a[1]>p.y)!==(b[1]>p.y))&&(p.x<(b[0]-a[0])*(p.y-a[1])/(b[1]-a[1])+a[0]))inside=!inside;
+  }
+  return inside;
+ }
+ canvas.addEventListener('pointerdown',e=>{
+  const p=point(e),i=renderSlots.findIndex(poly=>inPoly(p,poly));
+  if(i<0||!state[i].img)return;
+  drag={index:i,x:p.x,y:p.y};canvas.classList.add('dragging');
+  canvas.setPointerCapture(e.pointerId);e.preventDefault();
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const p=point(e),s=state[drag.index];
+  s.panX+=p.x-drag.x;s.panY+=p.y-drag.y;
+  drag.x=p.x;drag.y=p.y;draw();
+ });
+ function stop(e){
+  drag=null;canvas.classList.remove('dragging');draw();
+  if(e&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+ }
+ canvas.addEventListener('pointerup',stop);
+ canvas.addEventListener('pointercancel',stop);
+
  document.getElementById('downloadPhotoBooth').addEventListener('click',()=>{
   if(state.some(s=>!s.img)){say('กรุณาอัปโหลดรูปให้ครบทั้ง 3 ช่องก่อนดาวน์โหลด');return;}
-  if(!frameImg||!frameImg.complete||!frameImg.naturalWidth||!frameOverlay){say('กำลังโหลดเฟรม กรุณารอสักครู่');return;}
-  const out=document.createElement('canvas');out.width=W*2;out.height=H*2;const c=out.getContext('2d');c.scale(2,2);
-  FRAMES[frameKey].renderSlots.forEach((poly,i)=>drawPhoto(c,state[i].img,poly,state[i]));c.drawImage(frameOverlay,0,0,W,H);
-  out.toBlob(blob=>{if(!blob){say('สร้าง PNG ไม่สำเร็จ');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Cooheart-'+FRAMES[frameKey].name.replace(/\s+/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say('ดาวน์โหลด '+FRAMES[frameKey].name+' เรียบร้อยแล้ว ♡');},'image/png');
+  if(!frameImg||!frameImg.complete||!frameImg.naturalWidth){say('กำลังโหลดเฟรม กรุณารอสักครู่');return;}
+  const out=document.createElement('canvas');out.width=W*2;out.height=H*2;
+  const c=out.getContext('2d');c.scale(2,2);
+  renderSlots.forEach((poly,i)=>drawPhoto(c,state[i].img,poly,state[i]));
+  c.drawImage(frameImg,0,0,W,H);
+  out.toBlob(blob=>{
+   if(!blob){say('สร้าง PNG ไม่สำเร็จ');return;}
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download='Cooheart-'+FRAMES[frameKey].name.replace(/\s+/g,'-')+'.png';
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1500);
+   say('ดาวน์โหลด '+FRAMES[frameKey].name+' เรียบร้อยแล้ว ♡');
+  },'image/png');
  });
- document.getElementById('openPhotoBooth').addEventListener('click',()=>{document.getElementById('photoBoothModal').classList.add('show');draw();});
+ document.getElementById('openPhotoBooth').addEventListener('click',()=>{
+  document.getElementById('photoBoothModal').classList.add('show');draw();
+ });
  loadFrame('report');
-})();
-</script>
+})();</script>
 
 </body></html>
