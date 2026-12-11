@@ -330,7 +330,7 @@
 <div class="modal" id="galleryModal"><div class="dialog" style="width:min(100%,760px)"><h2>All little memories ♡</h2><p>ทุกภาพและข้อความที่แฟนคลับนำมาแขวนบนต้นไม้</p><div class="gallery-grid" id="galleryGrid"></div><div class="dialog-actions"><button class="darkbtn" data-close="galleryModal">Close</button></div></div></div>
 <div class="modal" id="aboutModal"><div class="dialog"><h2 id="aboutTitle">Cooheart's Christmas Project ♡</h2><p>พื้นที่เล็ก ๆ ที่แฟนคลับทุกคนช่วยกันเติมความรัก รูปภาพ และความทรงจำลงบนต้นคริสต์มาสต้นเดียวกัน</p><p>โพสต์จะแสดงทันทีหลังส่ง โปรดส่งเฉพาะรูปและข้อความที่เหมาะสมและยินยอมให้เผยแพร่ต่อสาธารณะ</p><div class="dialog-actions"><button class="darkbtn" data-close="aboutModal">Close</button></div></div></div>
 
-<div class="modal" id="photoBoothModal">
+<div class="modal" id="photoBoothModal" aria-hidden="true">
  <div class="booth-dialog">
   <div class="booth-head"><div><div class="eyebrow" style="color:#b18a48">COOHEART CHRISTMAS</div><h2>Christmas Photo Booth ♡</h2></div><button class="lightbtn" type="button" data-close="photoBoothModal">Close</button></div>
   <div class="booth-frames" id="boothFrames">
@@ -495,7 +495,7 @@ init();
         height: '200',
         videoId: VIDEO_ID,
         playerVars: {
-          autoplay: 1,
+          autoplay: 0,
           controls: 0,
           playsinline: 1,
           rel: 0,
@@ -632,6 +632,39 @@ init();
  document.getElementById('downloadPhotoBooth').addEventListener('click',()=>{if(state.some(s=>!s.img)){say('กรุณาอัปโหลดรูปให้ครบทั้ง 3 ช่องก่อนดาวน์โหลด');return;}if(!frameImg||!frameImg.complete||!frameImg.naturalWidth){say('กำลังโหลดเฟรม กรุณารอสักครู่');return;}const out=document.createElement('canvas');out.width=W*2;out.height=H*2;const c=out.getContext('2d');c.scale(2,2);const f=FRAMES[frameKey];c.drawImage(frameImg,0,0,W,H);f.slots.forEach((poly,i)=>{c.save();pathPoly(c,poly);c.clip();c.fillStyle='#f5f0e7';c.fillRect(0,0,W,H);drawPhoto(c,state[i].img,poly,state[i]);c.restore();});out.toBlob(blob=>{if(!blob){say('สร้าง PNG ไม่สำเร็จ');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Cooheart-'+f.name.replace(/\s+/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say('ดาวน์โหลด '+f.name+' เรียบร้อยแล้ว ♡');},'image/png');});
  document.getElementById('openPhotoBooth').addEventListener('click',()=>{document.getElementById('photoBoothModal').classList.add('show');draw();});
  loadFrame('report');
+})();
+</script>
+<script>
+/* Reliable Photo Booth opener: delegated click survives later DOM/UI changes. */
+(function(){
+  function openCooheartPhotoBooth(){
+    const modal=document.getElementById('photoBoothModal');
+    if(!modal) return;
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden','false');
+    document.body.style.overflow='hidden';
+    window.dispatchEvent(new Event('cooheart-photo-booth-open'));
+  }
+  window.openCooheartPhotoBooth=openCooheartPhotoBooth;
+  document.addEventListener('click',function(event){
+    const trigger=event.target.closest('#openPhotoBooth');
+    if(trigger){event.preventDefault();openCooheartPhotoBooth();}
+    const close=event.target.closest('[data-close="photoBoothModal"]');
+    if(close){
+      const modal=document.getElementById('photoBoothModal');
+      if(modal){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
+      document.body.style.overflow='';
+    }
+  },true);
+  document.addEventListener('keydown',function(event){
+    if(event.key==='Escape'){
+      const modal=document.getElementById('photoBoothModal');
+      if(modal && modal.classList.contains('show')){
+        modal.classList.remove('show');modal.setAttribute('aria-hidden','true');
+        document.body.style.overflow='';
+      }
+    }
+  });
 })();
 </script>
 
