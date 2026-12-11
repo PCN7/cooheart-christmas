@@ -708,17 +708,42 @@ slots:[
  function loadFrame(key){
   frameKey=key;
   const f=FRAMES[key],token=++loadToken;
-  const img=new Image();
-  img.onload=()=>{
+  const choice=frameButtons.find(b=>b.dataset.frame===key);
+  const img=choice&&choice.querySelector('img');
+
+  const finish=()=>{
    if(token!==loadToken)return;
-   frameImg=img;W=img.naturalWidth;H=img.naturalHeight;
-   canvas.width=W;canvas.height=H;
+   if(!img||!img.naturalWidth){
+    say('โหลดภาพเฟรมไม่สำเร็จ กรุณาตรวจชื่อไฟล์ Photobooth ใน GitHub');
+    return;
+   }
+
+   // Reuse the thumbnail image that is already visible and successfully loaded.
+   // This avoids a second request to a possibly mismatched filename/path.
+   frameImg=img;
+   W=img.naturalWidth;
+   H=img.naturalHeight;
+   canvas.width=W;
+   canvas.height=H;
+
    const sx=W/f.baseSize[0],sy=H/f.baseSize[1];
    renderSlots=f.slots.map(poly=>poly.map(([x,y])=>[x*sx,y*sy]));
-   draw();say('เลือก '+f.name+' แล้ว');
+   draw();
+   say('เลือก '+f.name+' แล้ว');
   };
-  img.onerror=()=>{if(token===loadToken)say('โหลดไฟล์เฟรมไม่สำเร็จ ตรวจชื่อไฟล์ใน GitHub')};
-  img.src=f.src;
+
+  if(img&&img.complete&&img.naturalWidth){
+   finish();
+  }else if(img){
+   say('กำลังโหลด '+f.name+'…');
+   img.addEventListener('load',finish,{once:true});
+   img.addEventListener('error',()=>{
+    if(token===loadToken)say('โหลดภาพเฟรมไม่สำเร็จ กรุณาตรวจชื่อไฟล์ Photobooth ใน GitHub');
+   },{once:true});
+  }else{
+   say('ไม่พบภาพตัวอย่างของเฟรมนี้');
+  }
+
   frameButtons.forEach(b=>b.classList.toggle('active',b.dataset.frame===key));
  }
 
