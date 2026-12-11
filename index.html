@@ -429,7 +429,17 @@ init();
   window.onYouTubeIframeAPIReady=function(){
     try{
       player=new YT.Player('youtube-player',{
-        width:'200',height:'200',videoId:'ZrPE-8vPPRQ',
+        width:'200',height:'200',player=new YT.Player('youtube-player',{
+  width:'200',
+  height:'200',
+  playerVars:{
+    autoplay:1,
+    controls:0,
+    playsinline:1,
+    listType:'playlist',
+    list:'https://youtube.com/playlist?list=RDEMwiBBVcp0oRKEGcrAFi_vRQ&playnext=1&si=cLs2jWbBNnag4Gw0',
+    loop:1
+  },
         playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,rel:0,enablejsapi:1},
         events:{
           onReady:function(){
