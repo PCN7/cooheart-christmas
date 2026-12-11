@@ -246,6 +246,33 @@
  .ornament.no-image .fallback-wish{font-size:5px;letter-spacing:0}
 }
 
+
+/* Compact Cooheart Christmas music controls */
+.music-player{
+ position:fixed;right:16px;bottom:16px;z-index:55;width:235px;
+ padding:10px 12px 8px;border:1px solid #d9b66f;border-radius:16px;
+ color:#fff2d3;background:linear-gradient(145deg,rgba(16,36,76,.97),rgba(8,21,45,.97));
+ box-shadow:0 8px 28px #0007,inset 0 1px 0 #ffffff20;backdrop-filter:blur(10px)
+}
+.music-info{display:flex;align-items:center;gap:9px}
+.music-note-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#f7d98b,#b8863d);color:#172747;font-size:19px}
+.music-label{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.music-label strong{font:600 12px Georgia,serif;color:#ffe6aa;white-space:nowrap}
+.music-label small{font:9px system-ui;color:#d9c9a6}
+.music-info button{width:29px;height:29px;flex:0 0 29px;border:1px solid #d9b66f88;border-radius:50%;background:#ffffff12;color:#ffe8b1;font-size:12px;display:grid;place-items:center;padding:0}
+.music-info button:hover{background:#d9b66f;color:#172747}
+.music-info button:disabled{opacity:.45;cursor:wait}
+.music-status{font:9px system-ui;color:#d7c8a7;margin:6px 0 0 39px}
+#youtube-audio{position:fixed;left:-10000px;top:0;width:200px;height:200px;overflow:hidden;opacity:0;pointer-events:none}
+#youtube-player{width:200px;height:200px}
+@media(max-width:600px){
+ .music-player{right:9px;bottom:9px;width:205px;padding:8px 9px 7px}
+ .music-note-icon{width:26px;height:26px;flex-basis:26px}
+ .music-label strong{font-size:11px}
+ .music-info button{width:27px;height:27px;flex-basis:27px}
+ .music-status{margin-left:35px}
+}
+
 </style></head>
 <body>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
@@ -287,26 +314,17 @@
  </div><section class="admin-card admin-list"><h3>Manage ornaments · <span id="adminCount">0</span> items</h3><input id="adminSearch" placeholder="ค้นหาชื่อหรือข้อความ" style="width:100%;padding:11px;border-radius:10px;border:1px solid #405174;background:#152747;color:white"><div id="adminOrnaments"></div><p class="notice">การลบจะลบรายการออกจากต้นไม้ทันที และพยายามลบไฟล์รูปที่เกี่ยวข้องด้วย</p></section>
  <div class="admin-card" style="margin-top:14px"><h3>Account</h3><div class="notice" id="adminWho"></div><button class="secondary" id="logoutBtn" style="margin-top:12px">Sign out</button></div>
  </div></div></div>
-<div id="music-player">
+<div id="music-player" class="music-player">
   <div class="music-info">
-    <span>♫</span>
-    <span>Christmas Melody</span>
-    <button id="music-toggle">▶</button>
-    <button id="mute-toggle">🔇</button>
+    <span class="music-note-icon">♫</span>
+    <span class="music-label"><strong>Christmas Melody</strong><small>For Cooheart ♡</small></span>
+    <button type="button" id="music-toggle" aria-label="Play music" title="Play">▶</button>
+    <button type="button" id="mute-toggle" aria-label="Mute music" title="Mute">🔊</button>
   </div>
-
-  <div id="youtube-audio" style="
-    position:fixed;
-    width:1px;
-    height:1px;
-    opacity:0;
-    pointer-events:none;
-    overflow:hidden;
-  ">
-    <div id="youtube-player"></div>
-  </div>
+  <div id="youtube-audio" aria-hidden="true"><div id="youtube-player"></div></div>
+  <div id="music-status" class="music-status">กด ▶ เพื่อเริ่มเพลง</div>
 </div>
- <div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff4dc;color:#654c55;padding:11px 18px;border-radius:99px;box-shadow:0 6px 25px #0005;z-index:60;display:none;font-size:13px"></div>
+<div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff4dc;color:#654c55;padding:11px 18px;border-radius:99px;box-shadow:0 6px 25px #0005;z-index:60;display:none;font-size:13px"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://ylvgjoisgylzmasmvpqh.supabase.co';
@@ -408,7 +426,86 @@ async function deleteOrnament(o){if(!confirm(`ต้องการลบขอ�
 async function init(){if(!window.supabase){toast('โหลด Supabase client ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต');return}await loadSettings();makeTreeTwinkles();await loadOrnaments();db.channel('public-ornaments').on('postgres_changes',{event:'*',schema:'public',table:'ornaments'},()=>loadOrnaments()).subscribe();db.auth.onAuthStateChange((_event,session)=>{if(!session&&currentAdmin){currentAdmin=null;$('adminContent').classList.add('hidden');$('adminLogin').classList.remove('hidden')}})}
 init();
 </script>
-<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+let player = null;
+let playerReady = false;
+let isMuted = false;
+let musicPlaying = false;
+
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('youtube-player', {
+    width: '200',
+    height: '200',
+    videoId: 'ZrPE-8vPPRQ',
+    playerVars: { autoplay: 0, controls: 0, playsinline: 1, rel: 0, enablejsapi: 1 },
+    events: {
+      onReady: function() {
+        playerReady = true;
+        document.getElementById('music-status').textContent = 'พร้อมเล่นเพลง ♡';
+        document.getElementById('music-toggle').disabled = false;
+        document.getElementById('mute-toggle').disabled = false;
+      },
+      onStateChange: function(event) {
+        if (event.data === YT.PlayerState.PLAYING) {
+          musicPlaying = true;
+          document.getElementById('music-toggle').textContent = 'Ⅱ';
+          document.getElementById('music-toggle').title = 'Pause';
+          document.getElementById('music-status').textContent = 'Now playing ♡';
+        } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+          musicPlaying = false;
+          document.getElementById('music-toggle').textContent = '▶';
+          document.getElementById('music-toggle').title = 'Play';
+          document.getElementById('music-status').textContent = event.data === YT.PlayerState.ENDED ? 'เพลงจบแล้ว · กดเล่นอีกครั้ง' : 'หยุดเพลงชั่วคราว';
+        }
+      },
+      onError: function(event) {
+        document.getElementById('music-status').textContent = 'เล่นเพลงไม่ได้ (YouTube error ' + event.data + ')';
+      }
+    }
+  });
+}
+
+const musicButton = document.getElementById('music-toggle');
+const muteButton = document.getElementById('mute-toggle');
+musicButton.disabled = true;
+muteButton.disabled = true;
+
+musicButton.addEventListener('click', function() {
+  if (!playerReady || !player) {
+    document.getElementById('music-status').textContent = 'กำลังเชื่อมต่อ YouTube…';
+    return;
+  }
+  if (musicPlaying) {
+    player.pauseVideo();
+  } else {
+    if (isMuted) {
+      player.unMute();
+      isMuted = false;
+      muteButton.textContent = '🔊';
+      muteButton.title = 'Mute';
+    }
+    player.setVolume(70);
+    player.playVideo();
+    document.getElementById('music-status').textContent = 'กำลังเริ่มเพลง…';
+  }
+});
+
+muteButton.addEventListener('click', function() {
+  if (!playerReady || !player) return;
+  if (isMuted) {
+    player.unMute();
+    player.setVolume(70);
+    isMuted = false;
+    this.textContent = '🔊';
+    this.title = 'Mute';
+  } else {
+    player.mute();
+    isMuted = true;
+    this.textContent = '🔇';
+    this.title = 'Unmute';
+  }
+});
+</script>
 <script>
 let player;
 let isMuted = true;
