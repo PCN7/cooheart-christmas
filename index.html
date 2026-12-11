@@ -287,7 +287,26 @@
  </div><section class="admin-card admin-list"><h3>Manage ornaments · <span id="adminCount">0</span> items</h3><input id="adminSearch" placeholder="ค้นหาชื่อหรือข้อความ" style="width:100%;padding:11px;border-radius:10px;border:1px solid #405174;background:#152747;color:white"><div id="adminOrnaments"></div><p class="notice">การลบจะลบรายการออกจากต้นไม้ทันที และพยายามลบไฟล์รูปที่เกี่ยวข้องด้วย</p></section>
  <div class="admin-card" style="margin-top:14px"><h3>Account</h3><div class="notice" id="adminWho"></div><button class="secondary" id="logoutBtn" style="margin-top:12px">Sign out</button></div>
  </div></div></div>
-<div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff4dc;color:#654c55;padding:11px 18px;border-radius:99px;box-shadow:0 6px 25px #0005;z-index:60;display:none;font-size:13px"></div>
+<div id="music-player">
+  <div class="music-info">
+    <span>♫</span>
+    <span>Christmas Melody</span>
+    <button id="music-toggle">▶</button>
+    <button id="mute-toggle">🔇</button>
+  </div>
+
+  <div id="youtube-audio" style="
+    position:fixed;
+    width:1px;
+    height:1px;
+    opacity:0;
+    pointer-events:none;
+    overflow:hidden;
+  ">
+    <div id="youtube-player"></div>
+  </div>
+</div>
+ <div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff4dc;color:#654c55;padding:11px 18px;border-radius:99px;box-shadow:0 6px 25px #0005;z-index:60;display:none;font-size:13px"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://ylvgjoisgylzmasmvpqh.supabase.co';
@@ -388,5 +407,52 @@ $('adminSearch').addEventListener('input',renderAdminList);
 async function deleteOrnament(o){if(!confirm(`ต้องการลบของแขวนของ ${o.nickname} ใช่ไหม?`))return;const {error}=await db.from('ornaments').delete().eq('id',o.id);if(error){toast('ลบไม่สำเร็จ: '+error.message);return}if(o.image_path){const {error:storageError}=await db.storage.from(ORNAMENT_BUCKET).remove([o.image_path]);if(storageError)console.warn('Image cleanup failed',storageError.message)}await loadOrnaments();toast('ลบของแขวนแล้ว')}
 async function init(){if(!window.supabase){toast('โหลด Supabase client ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต');return}await loadSettings();makeTreeTwinkles();await loadOrnaments();db.channel('public-ornaments').on('postgres_changes',{event:'*',schema:'public',table:'ornaments'},()=>loadOrnaments()).subscribe();db.auth.onAuthStateChange((_event,session)=>{if(!session&&currentAdmin){currentAdmin=null;$('adminContent').classList.add('hidden');$('adminLogin').classList.remove('hidden')}})}
 init();
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+let player;
+let isMuted = true;
+
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('youtube-player', {
+    width: '1',
+    height: '1',
+    videoId: 'ZrPE-8vPPRQ',
+    playerVars: {
+      autoplay: 0,
+      controls: 0,
+      playsinline: 1
+    },
+    events: {
+      onReady: function(event) {
+        event.target.mute();
+      }
+    }
+  });
+}
+
+document.getElementById('music-toggle').onclick = function() {
+  if (!player) return;
+  if (player.getPlayerState() === 1) {
+    player.pauseVideo();
+    this.textContent = '▶';
+  } else {
+    player.playVideo();
+    this.textContent = 'Ⅱ';
+  }
+};
+
+document.getElementById('mute-toggle').onclick = function() {
+  if (!player) return;
+  if (isMuted) {
+    player.unMute();
+    player.setVolume(70);
+    this.textContent = '🔊';
+  } else {
+    player.mute();
+    this.textContent = '🔇';
+  }
+  isMuted = !isMuted;
+};
 </script>
 </body></html>
