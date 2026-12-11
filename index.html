@@ -601,9 +601,9 @@ init();
  const FRAMES={
   report:{src:'./Photobooth.png',name:'Cooheart Report',slots:[[[42,496],[558,496],[558,866],[42,866]],[[42,885],[558,885],[558,1255],[42,1255]],[[42,1276],[558,1276],[558,1646],[42,1646]]]},
   scrapbook:{src:'./Photobooth (2).png',name:'Christmas Scrapbook',slots:[
-   [[140,202],[550,232],[520,606],[113,581]],
-   [[145,785],[566,756],[597,1290],[180,1303]],
-   [[88,1473],[535,1496],[500,1875],[65,1855]]
+   [[143,195],[505,219],[474,601],[112,590]],
+   [[140,805],[553,782],[586,1282],[181,1305]],
+   [[111,1515],[515,1528],[482,1866],[80,1852]]
   ]},
   mycooheart:{src:'./Photobooth (3).png',name:'My Cooheart',slots:[[[94,529],[506,529],[506,836],[94,836]],[[94,900],[506,900],[506,1207],[94,1207]],[[94,1270],[506,1270],[506,1576],[94,1576]]]}
  };
@@ -641,12 +641,31 @@ init();
  function bounds(poly){const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
  function drawPhoto(c,img,poly,s){
   const b=bounds(poly);
-  // Start with CONTAIN: show the whole uploaded photo rather than cropping it automatically.
-  const base=Math.min(b.w/img.width,b.h/img.height),scale=base*s.zoom;
-  const dw=img.width*scale,dh=img.height*scale;
-  c.save();pathPoly(c,poly);c.clip();
-  c.drawImage(img,b.x+(b.w-dw)/2+s.panX,b.y+(b.h-dh)/2+s.panY,dw,dh);
-  c.restore();
+  // Fit the uploaded photo inside a straight local rectangle first,
+  // then warp that rectangle onto the tilted four-corner photo window.
+  const local=document.createElement('canvas');
+  local.width=Math.max(1,Math.ceil(b.w));local.height=Math.max(1,Math.ceil(b.h));
+  const lc=local.getContext('2d');
+  const base=Math.min(local.width/img.width,local.height/img.height);
+  const scale=base*s.zoom,dw=img.width*scale,dh=img.height*scale;
+  lc.drawImage(img,(local.width-dw)/2+s.panX,(local.height-dh)/2+s.panY,dw,dh);
+
+  const warped=document.createElement('canvas');warped.width=W;warped.height=H;
+  const wc=warped.getContext('2d');
+  const src=[[0,0],[local.width,0],[local.width,local.height],[0,local.height]];
+  function triangle(srcTri,dstTri){
+   const [p0,p1,p2]=srcTri,[q0,q1,q2]=dstTri;
+   const sx1=p1[0]-p0[0],sy1=p1[1]-p0[1],sx2=p2[0]-p0[0],sy2=p2[1]-p0[1];
+   const dx1=q1[0]-q0[0],dy1=q1[1]-q0[1],dx2=q2[0]-q0[0],dy2=q2[1]-q0[1];
+   const det=sx1*sy2-sx2*sy1;if(!det)return;
+   const a=(dx1*sy2-dx2*sy1)/det,cx=(dx2*sx1-dx1*sx2)/det;
+   const bb=(dy1*sy2-dy2*sy1)/det,d=(dy2*sx1-dy1*sx2)/det;
+   const e=q0[0]-a*p0[0]-cx*p0[1],f=q0[1]-bb*p0[0]-d*p0[1];
+   wc.save();pathPoly(wc,dstTri);wc.clip();wc.setTransform(a,bb,cx,d,e,f);wc.drawImage(local,0,0);wc.restore();
+  }
+  triangle([src[0],src[1],src[2]],[poly[0],poly[1],poly[2]]);
+  triangle([src[0],src[2],src[3]],[poly[0],poly[2],poly[3]]);
+  c.drawImage(warped,0,0);
  }
  function draw(){
   ctx.clearRect(0,0,W,H);if(!frameImg||!frameImg.complete||!frameImg.naturalWidth)return;
