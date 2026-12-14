@@ -422,8 +422,30 @@
  #fireworksMessage{animation:none}
 }
 
+
+/* Occasional shooting stars */
+#shootingStarsLayer{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+.shooting-star{
+ position:absolute;width:118px;height:2px;border-radius:50%;
+ background:linear-gradient(90deg,transparent,rgba(255,244,198,.35),#fff4c6);
+ box-shadow:0 0 7px 2px rgba(255,225,151,.38),0 0 18px rgba(255,231,174,.22);
+ transform:rotate(152deg);opacity:0;
+ animation:shootAcross 1.45s ease-out forwards;
+}
+.shooting-star:after{
+ content:"";position:absolute;right:-2px;top:-3px;width:7px;height:7px;border-radius:50%;
+ background:#fff9df;box-shadow:0 0 10px 4px #ffe8a8;
+}
+@keyframes shootAcross{
+ 0%{opacity:0;transform:translate3d(0,0,0) rotate(152deg) scaleX(.35)}
+ 12%{opacity:1}
+ 75%{opacity:.85}
+ 100%{opacity:0;transform:translate3d(-240px,170px,0) rotate(152deg) scaleX(1)}
+}
+@media(prefers-reduced-motion:reduce){.shooting-star{display:none!important}}
 </style></head>
 <body>
+<div id="shootingStarsLayer" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
 <div class="wrap" id="publicPage">
  <div class="topbar"><div class="brand"><div class="brand-mark" id="brandMark">🌻</div><span id="brandName">COOHEART FAN PROJECT</span></div><div class="top-actions"><button class="ghost" id="openAbout">ABOUT</button><button class="ghost" id="openAdmin">ADMIN</button><div class="music-top-controls" id="music-player"><span class="music-top-label">♫ MUSIC</span><button type="button" id="music-toggle" class="ghost music-btn" aria-label="Play music" title="Play">▶</button><button type="button" id="mute-toggle" class="ghost music-btn" aria-label="Mute music" title="Mute">🔊</button></div></div></div>
@@ -461,6 +483,8 @@
  </section>
  <div class="tree-actions"><button class="primary" id="hangBtn">＋ Hang your love</button><button class="secondary" id="galleryBtn">View all ornaments</button></div>
  <div class="scene-bottom"><span>✧</span><span>✿</span><span>❄</span><span>✦</span><span>❄</span><span>✿</span><span>✧</span></div>
+
+ 
  <div class="photo-booth-bottom">
   <button class="photo-booth-open" id="openPhotoBooth" type="button" onclick="(function(){var m=document.getElementById('photoBoothModal');if(m){m.classList.add('show');m.style.display='flex';m.setAttribute('aria-hidden','false');}})()">PHOTO BOOTH <span aria-hidden="true">↗</span></button>
  </div>
@@ -1181,5 +1205,27 @@ scrapbook:{
  <canvas id="fireworksCanvas"></canvas>
  <div id="fireworksMessage"><span id="fireworksTitle">Merry Christmas!</span><small>MADE WITH LOVE FOR COOHEART ♡</small></div>
 </div>
+
+
+<script>
+(function(){
+ const layer=document.getElementById('shootingStarsLayer');
+ if(layer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  function shoot(){
+   if(document.hidden)return;
+   const star=document.createElement('span');
+   star.className='shooting-star';
+   star.style.left=(15+Math.random()*95)+'vw';
+   star.style.top=(5+Math.random()*58)+'vh';
+   star.style.animationDuration=(1.05+Math.random()*.7)+'s';
+   layer.appendChild(star);
+   window.setTimeout(()=>star.remove(),1900);
+  }
+  window.setTimeout(shoot,1800);
+  window.setInterval(shoot,5200+Math.random()*1800);
+ }
+
+})();
+</script>
 
 </body></html>
