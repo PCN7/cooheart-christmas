@@ -322,7 +322,6 @@
 
 /* Mobile Photo Booth: make the modal itself scroll, and keep upload controls before the tall preview. */
 @media (max-width: 680px){
-  #photoBoothModal,
   #photoBoothModal.show{
     display:block!important;
     position:fixed!important;
@@ -520,7 +519,7 @@ window.closePhotoBoothNow=function(){
   const modal=document.getElementById('photoBoothModal');
   if(!modal) return;
   modal.classList.remove('show');
-  modal.style.display='none';
+  modal.style.removeProperty('display');
   modal.setAttribute('aria-hidden','true');
 };
 document.addEventListener('keydown',function(event){
@@ -533,7 +532,7 @@ document.getElementById('photoBoothModal').addEventListener('click',function(eve
   if(event.target===this) window.closePhotoBoothNow();
 });
 
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const m=$(b.dataset.close);if(m){m.classList.remove('show');if(m.id==='photoBoothModal'){m.style.display='none';m.setAttribute('aria-hidden','true');}}}));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const m=$(b.dataset.close);if(m){m.classList.remove('show');if(m.id==='photoBoothModal'){m.style.removeProperty('display');m.setAttribute('aria-hidden','true');}}}));
 
 function initChristmasCountdown(){
  const ids=['cdDays','cdHours','cdMinutes','cdSeconds'];
