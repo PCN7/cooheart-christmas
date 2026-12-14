@@ -359,6 +359,16 @@
   .booth-head h2{font-size:19px;line-height:1.2}
   .booth-head .eyebrow{font-size:9px;letter-spacing:.16em}
   .booth-head .lightbtn{flex:0 0 auto;padding:9px 13px}
+  .booth-head .booth-close-btn{
+    position:relative!important;
+    z-index:30!important;
+    flex:0 0 auto!important;
+    min-height:42px!important;
+    min-width:66px!important;
+    pointer-events:auto!important;
+    touch-action:manipulation!important;
+    cursor:pointer!important;
+  }
   .booth-frames{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
   .booth-frame-choice{min-width:0;padding:5px 4px;border-radius:10px;font-size:10px;line-height:1.25;overflow-wrap:anywhere}
   .booth-frame-choice img{height:clamp(76px,23vw,112px);width:100%;object-fit:contain;margin-bottom:4px;border-radius:6px}
@@ -462,7 +472,7 @@
 
 <div class="modal" id="photoBoothModal" aria-hidden="true">
  <div class="booth-dialog">
-  <div class="booth-head"><div><div class="eyebrow" style="color:#b18a48">COOHEART FESTIVE PHOTO BOOTH</div><h2>Christmas &amp; New Year Photo Booth ♡</h2></div><button class="lightbtn" type="button" data-close="photoBoothModal">Close</button></div>
+  <div class="booth-head"><div><div class="eyebrow" style="color:#b18a48">COOHEART FESTIVE PHOTO BOOTH</div><h2>Christmas &amp; New Year Photo Booth ♡</h2></div><button class="lightbtn booth-close-btn" type="button" aria-label="Close Photo Booth" onclick="closePhotoBoothNow()">Close ✕</button></div>
   <div class="booth-frames" id="boothFrames">
    <button class="booth-frame-choice active" type="button" data-frame="report"><img src="./Photobooth.png" alt="Cooheart Report">Cooheart Report</button>
    <button class="booth-frame-choice" type="button" data-frame="scrapbook"><img src="./Photobooth (2).png" alt="Christmas Scrapbook">Christmas Scrapbook</button>
@@ -505,6 +515,24 @@ let ornaments=[],settings=null,currentAdmin=null,pollTimer=null;
 const icons={message:'♡',heart:'♥',star:'✦',gift:'🎁',photo:'✧'};
 function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',2600)}
 function openModal(id){$(id).classList.add('show')}function closeModal(id){$(id).classList.remove('show')}
+// Reliable Photo Booth close action for mobile Safari/Chrome and desktop.
+window.closePhotoBoothNow=function(){
+  const modal=document.getElementById('photoBoothModal');
+  if(!modal) return;
+  modal.classList.remove('show');
+  modal.style.display='none';
+  modal.setAttribute('aria-hidden','true');
+};
+document.addEventListener('keydown',function(event){
+  if(event.key==='Escape'){
+    const modal=document.getElementById('photoBoothModal');
+    if(modal && modal.classList.contains('show')) window.closePhotoBoothNow();
+  }
+});
+document.getElementById('photoBoothModal').addEventListener('click',function(event){
+  if(event.target===this) window.closePhotoBoothNow();
+});
+
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const m=$(b.dataset.close);if(m){m.classList.remove('show');if(m.id==='photoBoothModal'){m.style.display='none';m.setAttribute('aria-hidden','true');}}}));
 
 function initChristmasCountdown(){
