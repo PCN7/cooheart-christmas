@@ -25,7 +25,6 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 
 <style>
-
 <style>
 :root{--gold:#f7d98b;--cream:#fff5df;--pink:#f3c4d1;--night:#10244c;--panel:rgba(9,22,48,.84)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#0c1b38;color:var(--cream);font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}
@@ -488,6 +487,19 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 @media(max-width:600px){.fireworks-preview-btn{margin-top:12px;padding:10px 17px;font-size:9px}}
 
 
+
+.scrapbook-export-card{margin-top:14px!important;border:1px solid rgba(247,217,139,.38)!important;background:linear-gradient(135deg,rgba(20,43,78,.96),rgba(34,39,68,.96))!important}
+.scrapbook-export-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.scrapbook-kicker{font-size:9px;letter-spacing:.22em;color:#e8c77e;font-weight:800}
+.scrapbook-export-heading h3{margin:7px 0 5px;color:#fff0c8}
+.scrapbook-export-heading .notice{margin:0;max-width:580px;line-height:1.7}
+.scrapbook-count{flex:0 0 74px;width:74px;height:74px;border:1px solid #e7c77e88;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ffffff0a}
+.scrapbook-count strong{font:28px Georgia,serif;color:#ffe7aa}
+.scrapbook-count span{font-size:7px;letter-spacing:.12em;color:#d8c9a8}
+.scrapbook-export-button{margin-top:16px;min-height:44px;padding:12px 20px;letter-spacing:.04em}
+#scrapbookExportStatus{margin:10px 0 0;line-height:1.6}
+@media(max-width:560px){.scrapbook-export-heading{align-items:flex-start}.scrapbook-count{width:62px;height:62px;flex-basis:62px}.scrapbook-count strong{font-size:23px}.scrapbook-export-button{width:100%}}
+
 </style></head>
 <body>
 <div id="shootingStarsLayer" aria-hidden="true"></div>
@@ -570,7 +582,19 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
   <section class="admin-card"><h3>Project identity</h3><div class="field"><label>Brand name</label><input id="setBrand"></div><div class="field"><label>Project title</label><input id="setTitle"></div><div class="field"><label>Eyebrow</label><input id="setEyebrow"></div><div class="field"><label>Subtitle</label><textarea id="setSubtitle"></textarea></div><div class="field"><label>Tree caption</label><input id="setCaption"></div><div class="field"><label>Footer text</label><input id="setFooter"></div></section>
   <section class="admin-card"><h3>Background & tree</h3><div class="field"><label>Background color</label><input id="setBgColor" type="color" value="#10244c"></div><div class="field"><label>Background image (optional)</label><input id="setBgImage" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="field"><label>Christmas tree image</label><input id="setTreeImage" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="field"><label>Cooheart Polaroid photo</label><input id="setCooheartPhoto" type="file" accept="image/png,image/jpeg,image/webp"><div class="filehint">อัปโหลดหรือเปลี่ยนรูป Cooheart ที่แสดงบนกรอบ Polaroid · JPG, PNG หรือ WEBP ไม่เกิน 10 MB</div><img id="cooheartPhotoPreview" class="preview hidden" alt="Cooheart Polaroid preview"></div><div class="field"><label>Project logo (optional)</label><input id="setLogo" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="field"><label>Dark overlay <span id="overlayValue">35</span>%</label><input id="setOverlay" type="range" min="0" max="85" value="35"></div><div class="field"><label><input id="setSnow" type="checkbox" checked style="width:auto"> เปิดเอฟเฟกต์หิมะ</label></div><button class="primary" id="saveSettings">Save project appearance</button><div class="status" id="settingsStatus"></div></section>
  </div><section class="admin-card admin-list"><h3>Manage ornaments · <span id="adminCount">0</span> items</h3><input id="adminSearch" placeholder="ค้นหาชื่อหรือข้อความ" style="width:100%;padding:11px;border-radius:10px;border:1px solid #405174;background:#152747;color:white"><div id="adminOrnaments"></div><p class="notice">การลบจะลบรายการออกจากต้นไม้ทันที และพยายามลบไฟล์รูปที่เกี่ยวข้องด้วย</p></section>
- <div class="admin-card" style="margin-top:14px"><h3>Account</h3><div class="notice" id="adminWho"></div><button class="secondary" id="logoutBtn" style="margin-top:12px">Sign out</button></div>
+ <section class="admin-card scrapbook-export-card">
+  <div class="scrapbook-export-heading">
+    <div>
+      <div class="scrapbook-kicker">PRESERVE EVERY LITTLE WISH</div>
+      <h3>🌻 Cooheart Wishes Scrapbook</h3>
+      <p class="notice">รวมคำอวยพรและภาพจากต้นคริสต์มาสเป็นสมุดภาพ A4 สำหรับเก็บความทรงจำ</p>
+    </div>
+    <div class="scrapbook-count"><strong id="scrapbookWishCount">0</strong><span>MEMORIES</span></div>
+  </div>
+  <button class="primary scrapbook-export-button" id="exportScrapbookPdf" type="button">✦ Export Scrapbook PDF</button>
+  <div class="notice" id="scrapbookExportStatus">ระบบจะเปิดหน้าพิมพ์ ให้เลือก “Save as PDF” เพื่อบันทึกสมุดภาพ</div>
+</section>
+<div class="admin-card" style="margin-top:14px"><h3>Account</h3><div class="notice" id="adminWho"></div><button class="secondary" id="logoutBtn" style="margin-top:12px">Sign out</button></div>
  </div></div></div>
 <div id="youtube-audio" aria-hidden="true"><div id="youtube-player"></div></div>
 <div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff4dc;color:#654c55;padding:11px 18px;border-radius:99px;box-shadow:0 6px 25px #0005;z-index:60;display:none;font-size:13px"></div>
@@ -652,7 +676,7 @@ function renderOrnaments(){
  $('wishCount').textContent=ornaments.filter(o=>!!(o.message||'').trim()).length.toLocaleString();
 }
 function showDetail(o){$('detailName').textContent=o.nickname+' ♡';$('detailMessage').textContent=o.message||'';$('detailDate').textContent=new Date(o.created_at).toLocaleString('th-TH');const url=ornamentUrl(o.image_path);$('detailImage').classList.toggle('hidden',!url);if(url)$('detailImage').src=url;openModal('detailModal')}
-async function loadOrnaments(){let all=[],from=0,batch=500;while(true){const {data,error}=await db.from('ornaments').select('id,nickname,message,image_path,ornament_type,created_at').order('created_at',{ascending:false}).range(from,from+batch-1);if(error){console.error(error);toast('โหลดของแขวนไม่สำเร็จ: '+error.message);return}all=all.concat(data||[]);if(!data||data.length<batch)break;from+=batch}ornaments=all;renderOrnaments();if($('adminContent').classList.contains('hidden')===false)renderAdminList()}
+async function loadOrnaments(){let all=[],from=0,batch=500;while(true){const {data,error}=await db.from('ornaments').select('id,nickname,message,image_path,ornament_type,created_at').order('created_at',{ascending:false}).range(from,from+batch-1);if(error){console.error(error);toast('โหลดของแขวนไม่สำเร็จ: '+error.message);return}all=all.concat(data||[]);if(!data||data.length<batch)break;from+=batch}ornaments=all;renderOrnaments();updateScrapbookCount();if($('adminContent').classList.contains('hidden')===false)renderAdminList()}
 $('hangBtn').addEventListener('click',()=>openModal('uploadModal'));$('openAbout').addEventListener('click',()=>openModal('aboutModal'));
 $('photoInput').addEventListener('change',()=>{const f=$('photoInput').files[0];const p=$('photoPreview');if(!f){p.classList.add('hidden');return}if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024){toast('เลือก JPG, PNG หรือ WEBP ขนาดไม่เกิน 5 MB');$('photoInput').value='';p.classList.add('hidden');return}p.src=URL.createObjectURL(f);p.classList.remove('hidden')});
 $('submitOrnament').addEventListener('click',async()=>{const nickname=$('nickname').value.trim(),message=$('message').value.trim(),file=$('photoInput').files[0],type=$('ornamentType').value;if(!nickname){toast('กรุณาใส่ชื่อเล่น');return}if(!message&&!file){toast('กรุณาใส่ข้อความหรือเลือกรูปอย่างน้อยหนึ่งอย่าง');return}if(nickname.length>30||message.length>300){toast('ชื่อหรือข้อความยาวเกินกำหนด');return}if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){toast('ไฟล์รูปไม่ถูกต้องหรือมีขนาดเกิน 5 MB');return}const btn=$('submitOrnament');btn.disabled=true;btn.textContent='กำลังแขวน...';$('uploadStatus').textContent='กำลังบันทึกข้อมูล';let path=null;try{if(file){path=`${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;const up=await db.storage.from(ORNAMENT_BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(up.error)throw up.error}
@@ -670,7 +694,136 @@ $('setCooheartPhoto').addEventListener('change',()=>{const file=$('setCooheartPh
 async function uploadAsset(file,prefix){if(!file)return null;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw new Error('ไฟล์ต้องเป็น JPG/PNG/WEBP และไม่เกิน 10 MB');const path=`${prefix}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;const {error}=await db.storage.from(ASSET_BUCKET).upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return path}
 $('saveSettings').addEventListener('click',async()=>{const btn=$('saveSettings');btn.disabled=true;$('settingsStatus').textContent='กำลังบันทึก...';try{const patch={brand_name:$('setBrand').value.trim(),project_title:$('setTitle').value.trim(),eyebrow:$('setEyebrow').value.trim(),subtitle:$('setSubtitle').value.trim(),tree_caption:$('setCaption').value.trim(),footer_text:$('setFooter').value.trim(),background_color:$('setBgColor').value,overlay_opacity:Number($('setOverlay').value),snow_enabled:$('setSnow').checked,updated_at:new Date().toISOString()};const bg=await uploadAsset($('setBgImage').files[0],'backgrounds');const tree=await uploadAsset($('setTreeImage').files[0],'trees');const logo=await uploadAsset($('setLogo').files[0],'logos');const cooheartPhoto=await uploadAsset($('setCooheartPhoto').files[0],'polaroids');if(bg)patch.background_image_path=bg;if(tree)patch.tree_image_path=tree;if(logo)patch.logo_image_path=logo;if(cooheartPhoto)patch.cooheart_photo_path=cooheartPhoto;const {error}=await db.from('project_settings').update(patch).eq('id',1);if(error)throw error;await loadSettings();fillSettingsForm();$('setBgImage').value='';$('setTreeImage').value='';$('setLogo').value='';$('setCooheartPhoto').value='';$('cooheartPhotoPreview').classList.add('hidden');$('settingsStatus').textContent='บันทึกการตั้งค่าแล้ว';toast('อัปเดตหน้าตาโปรเจกต์แล้ว ♡')}catch(e){$('settingsStatus').textContent=e.message;toast('บันทึกไม่สำเร็จ: '+e.message)}finally{btn.disabled=false}});
 function renderAdminList(){const q=$('adminSearch').value.toLowerCase(),root=$('adminOrnaments');root.innerHTML='';$('adminCount').textContent=ornaments.length;ornaments.filter(o=>(o.nickname+' '+(o.message||'')).toLowerCase().includes(q)).forEach(o=>{const row=document.createElement('div');row.className='admin-item';const url=ornamentUrl(o.image_path);if(url){const img=document.createElement('img');img.src=url;row.appendChild(img)}else{const d=document.createElement('div');d.className='mini';d.textContent=icons[o.ornament_type]||'🎄';row.appendChild(d)}const meta=document.createElement('div');meta.className='meta';const name=document.createElement('strong');name.textContent=o.nickname;const msg=document.createElement('div');msg.textContent=o.message||'(รูปภาพ)';meta.append(name,msg);const del=document.createElement('button');del.textContent='ลบ';del.addEventListener('click',()=>deleteOrnament(o));row.append(meta,del);root.appendChild(row)})}
+
+function escapeScrapbookHtml(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function scrapbookDate(value){
+ if(!value)return 'วันที่ไม่ระบุ';
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return 'วันที่ไม่ระบุ';
+ return d.toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short'});
+}
+function updateScrapbookCount(){
+ const node=$('scrapbookWishCount');
+ if(node)node.textContent=ornaments.length.toLocaleString('th-TH');
+}
+function exportWishesScrapbook(){
+ const status=$('scrapbookExportStatus');
+ if(!currentAdmin||$('adminContent').classList.contains('hidden')){
+  toast('กรุณาเข้าสู่ระบบแอดมินก่อนส่งออกสมุดภาพ');
+  return;
+ }
+ const printWindow=window.open('','_blank');
+ if(!printWindow){
+  toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต Pop-up แล้วลองอีกครั้ง');
+  if(status)status.textContent='เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต Pop-up สำหรับเว็บไซต์นี้';
+  return;
+ }
+ const all=[...ornaments].sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
+ const total=all.length;
+ const cardPages=[];
+ for(let i=0;i<all.length;i+=2){
+  cardPages.push(`<section class="memory-page">
+   <header class="page-header"><span>COOHEART · CHRISTMAS & NEW YEAR</span><span>WISHES ARCHIVE</span></header>
+   <div class="cards">${all.slice(i,i+2).map((o,j)=>{
+    const index=i+j,photo=ornamentUrl(o.image_path);
+    const nickname=escapeScrapbookHtml(o.nickname||'Anonymous');
+    const message=escapeScrapbookHtml((o.message||'').trim()).replace(/\r?\n/g,'<br>');
+    const date=escapeScrapbookHtml(scrapbookDate(o.created_at));
+    const typeLabels={message:'A LITTLE WISH',heart:'LOVE NOTE',star:'A LITTLE STAR',gift:'A LITTLE GIFT',photo:'PHOTO MEMORY'};
+    const type=escapeScrapbookHtml(typeLabels[o.ornament_type]||'A LITTLE MEMORY');
+    const style=['polaroid','letter','gift'][index%3];
+    const photoHtml=photo?`<div class="memory-photo"><img src="${escapeScrapbookHtml(photo)}" alt="Fan memory" /></div>`:'';
+    const messageHtml=message?`<div class="memory-message">${message}</div>`:'<div class="memory-message image-only">A little memory shared with love ♡</div>';
+    return `<article class="wish-card ${style}">
+      <div class="tape tape-one"></div><div class="tape tape-two"></div>
+      <div class="card-top"><span class="memory-type">${type}</span><span class="memory-index">NO. ${String(index+1).padStart(3,'0')}</span></div>
+      ${photoHtml}${messageHtml}
+      <div class="card-bottom"><div class="sender">With love, <strong>${nickname}</strong></div><div class="date">${date}</div></div>
+      <span class="card-sparkle sparkle-a">✦</span><span class="card-sparkle sparkle-b">✧</span>
+    </article>`;
+   }).join('')}</div>
+   <footer class="page-footer"><span>A LITTLE WORLD MADE WITH LOVE FOR COOHEART ♡</span><span>${Math.floor(i/2)+2}</span></footer>
+  </section>`);
+ }
+ const emptyPage=total===0?`<section class="memory-page empty-page"><div class="empty-note">No wishes yet ♡</div></section>`:'';
+ const pages=cardPages.join('')||emptyPage;
+ const cover=`<section class="cover-page">
+  <div class="cover-stars">✦　✧　✦　✧　✦</div>
+  <div class="cover-sunflower">✿</div>
+  <div class="cover-eyebrow">A CHRISTMAS & NEW YEAR FAN PROJECT</div>
+  <h1>Cooheart<br><em>Wishes Scrapbook</em></h1>
+  <div class="cover-rule">✦ ───────── ♡ ───────── ✦</div>
+  <p class="cover-subtitle">A collection of love from fans</p>
+  <p class="cover-tagline">Every little wish holds a little piece of love.</p>
+  <div class="cover-count"><strong>${total.toLocaleString('en-US')}</strong><span>MEMORIES</span></div>
+  <div class="cover-footer">MADE WITH LOVE FOR COOHEART · 2026–2027</div>
+ </section>`;
+ const doc=`<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Cooheart Wishes Scrapbook</title>
+ <style>
+ @page{size:A4 portrait;margin:0}
+ *{box-sizing:border-box}
+ html,body{margin:0;padding:0;background:#e8e3da;color:#253653;font-family:system-ui,-apple-system,"Noto Sans Thai","Tahoma",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .cover-page,.memory-page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#fbf5e9;padding:17mm 16mm 15mm}
+ .cover-page{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 42%,#29446d 0,#172d50 53%,#0b1b35 100%);color:#fff0ce}
+ .cover-page:before{content:"";position:absolute;inset:8mm;border:1px solid #d9b66f88;outline:1px solid #d9b66f44;outline-offset:3mm}
+ .cover-stars{position:absolute;top:27mm;color:#f5d88e;font-size:16pt;letter-spacing:5mm}
+ .cover-sunflower{font-size:48pt;color:#f4d27d;margin-bottom:8mm;text-shadow:0 0 18px #f5d88e66}
+ .cover-eyebrow{font-size:8pt;letter-spacing:3px;color:#e7ca8c;font-weight:800}
+ .cover-page h1{font:normal 35pt Georgia,serif;line-height:1.18;margin:9mm 0 7mm;color:#fff3d6}
+ .cover-page h1 em{font-size:29pt;color:#f4d58d}
+ .cover-rule{color:#e8c77e;font-size:13pt;letter-spacing:2px}
+ .cover-subtitle{font:italic 17pt Georgia,serif;margin:10mm 0 3mm;color:#fff0d0}
+ .cover-tagline{font-size:9pt;letter-spacing:1px;color:#d9d5cb}
+ .cover-count{margin-top:18mm;width:36mm;height:36mm;border:1px solid #e9ce8d;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe8ae}
+ .cover-count strong{font:24pt Georgia,serif}.cover-count span{font-size:7pt;letter-spacing:2px;margin-top:1mm}
+ .cover-footer{position:absolute;bottom:25mm;font-size:7pt;letter-spacing:2px;color:#d8c89f}
+ .page-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d9c9a7;padding-bottom:4mm;margin-bottom:7mm;font-size:7pt;letter-spacing:1.5px;color:#8b7857;font-weight:800}
+ .cards{height:245mm;display:flex;flex-direction:column;gap:8mm}
+ .wish-card{position:relative;flex:1;min-height:0;overflow:hidden;padding:9mm 11mm 8mm;border:1px solid #e0d4bd;border-radius:4mm;background:#fffdf8;box-shadow:0 3mm 7mm #1d2a4012;display:flex;flex-direction:column;justify-content:flex-start}
+ .wish-card.letter{background:#fff8f1;border-color:#e8c9c9}
+ .wish-card.gift{background:#f7f5e9;border-color:#d9d0a9}
+ .tape{position:absolute;top:-1mm;width:27mm;height:8mm;background:#ead8a6aa;transform:rotate(-7deg);z-index:2}
+ .tape-one{left:17mm}.tape-two{right:17mm;transform:rotate(8deg);background:#e8c4cbaa}
+ .card-top{display:flex;justify-content:space-between;align-items:center;margin:1mm 0 5mm}
+ .memory-type{font-size:7pt;letter-spacing:2px;color:#a38650;font-weight:800}
+ .memory-index{font-size:7pt;letter-spacing:1px;color:#b6a98e}
+ .memory-photo{height:30mm;max-height:30mm;display:flex;justify-content:center;align-items:center;margin:0 auto 6mm;padding:2mm;background:#fff;box-shadow:0 1mm 4mm #0002;max-width:75mm;transform:rotate(-1.5deg)}
+ .memory-photo img{max-width:71mm;max-height:26mm;object-fit:contain;display:block}
+ .memory-message{font:normal 11pt/1.45 Georgia,"Noto Sans Thai",Tahoma,serif;color:#34435c;white-space:normal;overflow-wrap:anywhere;margin:1mm 0 4mm}
+ .memory-message.image-only{font-style:italic;color:#998b73}
+ .card-bottom{margin-top:auto;padding-top:4mm;border-top:1px dashed #d9cbb0;display:flex;justify-content:space-between;gap:5mm;align-items:flex-end}
+ .sender{font:italic 9pt Georgia,"Noto Sans Thai",Tahoma,serif;color:#7c6370}
+ .sender strong{font-weight:700;color:#37445d}
+ .date{font-size:7pt;color:#9c927f;text-align:right}
+ .card-sparkle{position:absolute;color:#d2ad62;font-size:15pt;opacity:.65}
+ .sparkle-a{right:8mm;top:40mm}.sparkle-b{left:8mm;bottom:22mm;color:#bd8290}
+ .page-footer{position:absolute;bottom:8mm;left:16mm;right:16mm;display:flex;justify-content:space-between;border-top:1px solid #e4d9c4;padding-top:3mm;font-size:6.5pt;letter-spacing:1px;color:#a99b80}
+ .empty-page{display:grid;place-items:center}.empty-note{font:italic 22pt Georgia,serif;color:#a38650}
+ @media screen{body{padding:20px 0}.cover-page,.memory-page{margin:0 auto 20px;box-shadow:0 12px 35px #0002}}
+ @media print{html,body{background:#fff}.cover-page,.memory-page{margin:0;box-shadow:none}.memory-page:last-child{page-break-after:auto;break-after:auto}}
+ </style></head><body>${cover}${pages}
+ <script>
+ window.addEventListener('load',async()=>{
+  const imgs=[...document.images];
+  await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{
+   const done=()=>resolve();img.addEventListener('load',done,{once:true});img.addEventListener('error',done,{once:true});setTimeout(done,7000);
+  })));
+  setTimeout(()=>{window.focus();window.print()},700);
+ });
+ <\/script></body></html>`;
+ printWindow.document.open();
+ printWindow.document.write(doc);
+ printWindow.document.close();
+ if(status)status.textContent=`เตรียมสมุดภาพ ${total.toLocaleString('th-TH')} รายการแล้ว · ในหน้าพิมพ์เลือก Save as PDF`;
+ toast('เตรียม Scrapbook แล้ว กรุณาเลือก Save as PDF');
+}
 $('adminSearch').addEventListener('input',renderAdminList);
+const scrapbookExportButton=$('exportScrapbookPdf');
+if(scrapbookExportButton)scrapbookExportButton.addEventListener('click',exportWishesScrapbook);
+
 async function deleteOrnament(o){if(!confirm(`ต้องการลบของแขวนของ ${o.nickname} ใช่ไหม?`))return;const {error}=await db.from('ornaments').delete().eq('id',o.id);if(error){toast('ลบไม่สำเร็จ: '+error.message);return}if(o.image_path){const {error:storageError}=await db.storage.from(ORNAMENT_BUCKET).remove([o.image_path]);if(storageError)console.warn('Image cleanup failed',storageError.message)}await loadOrnaments();toast('ลบของแขวนแล้ว')}
 async function init(){if(!window.supabase){toast('โหลด Supabase client ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต');return}await loadSettings();makeTreeTwinkles();await loadOrnaments();db.channel('public-ornaments').on('postgres_changes',{event:'*',schema:'public',table:'ornaments'},()=>loadOrnaments()).subscribe();db.auth.onAuthStateChange((_event,session)=>{if(!session&&currentAdmin){currentAdmin=null;$('adminContent').classList.add('hidden');$('adminLogin').classList.remove('hidden')}})}
 init();
