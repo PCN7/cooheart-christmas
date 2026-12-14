@@ -354,12 +354,92 @@
   .booth-slot-control{padding:9px}
 }
 
+
+/* Christmas + New Year countdown */
+.countdown-section{max-width:860px;margin:24px auto 30px;padding:0 12px}
+.countdown-heading{text-align:center;margin-bottom:14px}
+.countdown-heading .eyebrow{font-size:9px;letter-spacing:.22em}
+.countdown-heading h2{font:italic 25px Georgia,serif;color:#ffedc3;margin:7px 0 0;text-shadow:0 0 18px #f7d98b55}
+.countdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.countdown-card{position:relative;overflow:hidden;text-align:center;padding:18px 14px 15px;border:1px solid #d9b66f99;border-radius:18px;background:linear-gradient(145deg,#183866ef,#0a1935f2);box-shadow:0 10px 28px #0004}
+.countdown-card:before{content:"";position:absolute;inset:5px;border:1px solid #f7d98b35;border-radius:13px;pointer-events:none}
+.countdown-card.newyear{background:linear-gradient(145deg,#382b5b,#111c3e)}
+.countdown-icon{display:block;font-size:23px;margin-bottom:5px}
+.countdown-name{font:800 10px system-ui;letter-spacing:.2em;color:#f7d98b}
+.countdown-date{font:italic 12px Georgia,serif;color:#e9d9b9;margin:5px 0 12px}
+.countdown-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:440px;margin:0 auto}
+.countdown-unit{min-width:0;padding:8px 3px 6px;border-radius:9px;background:#ffffff0c;border:1px solid #ffffff18}
+.countdown-unit strong{display:block;font:27px Georgia,serif;line-height:1.1;color:#fff0bd;font-variant-numeric:tabular-nums}
+.countdown-unit small{display:block;margin-top:4px;font:700 8px system-ui;letter-spacing:.08em;color:#cfc3ad}
+.countdown-note{margin:10px 0 0;color:#cfc3ad;font-size:9px;letter-spacing:.08em}
+.booth-preview-tools{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.booth-preview-tools .booth-preview-label{margin:0}
+.booth-drag-toggle{display:none;border:1px solid #d9b66f;background:#fff9ec;color:#8f6573;border-radius:99px;padding:7px 12px;font-size:11px;font-weight:800}
+.booth-drag-toggle.active{background:#9c6579;color:#fff;border-color:#9c6579}
+@media(max-width:600px){
+ .countdown-section{margin:18px auto 24px;padding:0 5px}
+ .countdown-heading h2{font-size:22px}
+ .countdown-grid{gap:8px}
+ .countdown-card{padding:14px 7px 12px;border-radius:14px}
+ .countdown-card:before{inset:4px;border-radius:10px}
+ .countdown-icon{font-size:19px}
+ .countdown-name{font-size:8px;letter-spacing:.12em}
+ .countdown-date{font-size:10px;margin:4px 0 9px}
+ .countdown-units{gap:4px}
+ .countdown-unit{padding:7px 1px 5px;border-radius:7px}
+ .countdown-unit strong{font-size:clamp(17px,5.3vw,23px)}
+ .countdown-unit small{font-size:7px;letter-spacing:0}
+ .countdown-note{font-size:8px}
+}
+@media(max-width:680px){
+ #photoBoothModal{align-items:flex-start!important;justify-content:flex-start!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain;touch-action:pan-y!important}
+ #photoBoothModal .booth-dialog{width:100%!important;max-width:none!important;height:auto!important;min-height:100vh!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important;flex:0 0 auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;border-radius:0!important}
+ #boothCanvas{touch-action:pan-y!important}
+ #boothCanvas.drag-mode{touch-action:none!important}
+ .booth-drag-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:34px}
+ .booth-help{padding:7px 9px;border-radius:9px;background:#f8eee8}
+}
+
+
+/* Celebration fireworks shown when Christmas / New Year countdown reaches zero */
+#fireworksOverlay{
+ position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;
+ overflow:hidden;background:rgba(4,9,25,.48);pointer-events:none;
+}
+#fireworksOverlay.show{display:flex;animation:fireworksFadeIn .45s ease both}
+#fireworksCanvas{position:absolute;inset:0;width:100%;height:100%}
+#fireworksMessage{
+ position:relative;z-index:1;text-align:center;padding:18px 24px;
+ color:#fff1c8;font:italic clamp(27px,5vw,54px) Georgia,serif;
+ text-shadow:0 0 12px #ffcf70,0 0 30px #ffb84d,0 3px 18px #000;
+ animation:fireworksMessageIn .8s cubic-bezier(.2,.8,.2,1) both;
+}
+#fireworksMessage small{display:block;margin-top:10px;font:800 10px system-ui;letter-spacing:.28em;color:#fff6df}
+@keyframes fireworksFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fireworksMessageIn{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){
+ #fireworksOverlay.show{animation:none}
+ #fireworksMessage{animation:none}
+}
+
 </style></head>
 <body>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
 <div class="wrap" id="publicPage">
  <div class="topbar"><div class="brand"><div class="brand-mark" id="brandMark">🌻</div><span id="brandName">COOHEART FAN PROJECT</span></div><div class="top-actions"><button class="ghost" id="openAbout">ABOUT</button><button class="ghost" id="openAdmin">ADMIN</button><div class="music-top-controls" id="music-player"><span class="music-top-label">♫ MUSIC</span><button type="button" id="music-toggle" class="ghost music-btn" aria-label="Play music" title="Play">▶</button><button type="button" id="mute-toggle" class="ghost music-btn" aria-label="Mute music" title="Mute">🔊</button></div></div></div>
  <header class="hero"><div class="eyebrow" id="eyebrow">✦ A SPECIAL CHRISTMAS FAN PROJECT ✦</div><h1 id="projectTitle">A Christmas Wish</h1><p id="projectSubtitle">For Cooheart ♡ · A little world made with love by fans.</p></header>
+ <section class="countdown-section" aria-label="Christmas and New Year countdown">
+  <div class="countdown-heading"><div class="eyebrow">✦ THE MOST WONDERFUL TIME ✦</div><h2>Counting down to the magic</h2></div>
+  <div class="countdown-grid">
+   <article class="countdown-card christmas"><span class="countdown-icon">🎄</span><div class="countdown-name">CHRISTMAS DAY</div><div class="countdown-date" id="christmasCountdownDate">25 December 2026</div>
+    <div class="countdown-units" id="christmasCountdown"><div class="countdown-unit"><strong>00</strong><small>DAYS</small></div><div class="countdown-unit"><strong>00</strong><small>HRS</small></div><div class="countdown-unit"><strong>00</strong><small>MIN</small></div><div class="countdown-unit"><strong>00</strong><small>SEC</small></div></div><div class="countdown-note">A little Christmas magic for Cooheart ♡</div>
+   </article>
+   <article class="countdown-card newyear"><span class="countdown-icon">✨</span><div class="countdown-name">NEW YEAR</div><div class="countdown-date" id="newYearCountdownDate">1 January 2027</div>
+    <div class="countdown-units" id="newYearCountdown"><div class="countdown-unit"><strong>00</strong><small>DAYS</small></div><div class="countdown-unit"><strong>00</strong><small>HRS</small></div><div class="countdown-unit"><strong>00</strong><small>MIN</small></div><div class="countdown-unit"><strong>00</strong><small>SEC</small></div></div><div class="countdown-note">Wishing you a bright new year ♡</div>
+   </article>
+  </div>
+ </section>
+
  <section class="christmas-scene" aria-label="Cooheart Christmas tree">
    <div class="scene-side scene-left">
      <div class="polaroid-card">
@@ -401,12 +481,12 @@
   </div>
   <div class="booth-layout">
    <div class="booth-controls">
-    <p class="booth-help">เลือกรูปทั้ง 3 ช่อง แล้วลากรูปบนตัวอย่างเพื่อจัดตำแหน่ง ปรับซูมได้แยกแต่ละรูป โดยไม่ครอปรูปอัตโนมัติ</p>
+    <p class="booth-help">ปัดขึ้นลงเพื่อเลื่อนหน้าเว็บได้ตามปกติ หากต้องการลากจัดตำแหน่งรูปบนมือถือ ให้กดปุ่ม “จัดตำแหน่งรูป” ก่อน แล้วกดอีกครั้งเพื่อกลับมาเลื่อนหน้าเว็บ</p>
     <div class="booth-slot-control"><strong>PHOTO 01</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-photo-file="0"><div class="slot-actions"><small>ลากเพื่อเลื่อนรูป</small><button class="booth-mini-btn" type="button" data-reset-slot="0">Reset</button></div><label>Zoom <input type="range" min="0.25" max="3" step=".01" value="1" data-photo-zoom="0"></label></div>
     <div class="booth-slot-control"><strong>PHOTO 02</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-photo-file="1"><div class="slot-actions"><small>ลากเพื่อเลื่อนรูป</small><button class="booth-mini-btn" type="button" data-reset-slot="1">Reset</button></div><label>Zoom <input type="range" min="0.25" max="3" step=".01" value="1" data-photo-zoom="1"></label></div>
     <div class="booth-slot-control"><strong>PHOTO 03</strong><input type="file" accept="image/jpeg,image/png,image/webp" data-photo-file="2"><div class="slot-actions"><small>ลากเพื่อเลื่อนรูป</small><button class="booth-mini-btn" type="button" data-reset-slot="2">Reset</button></div><label>Zoom <input type="range" min="0.25" max="3" step=".01" value="1" data-photo-zoom="2"></label></div>
    </div>
-   <div class="booth-preview-wrap"><div class="booth-preview-label">LIVE PREVIEW · DRAG TO MOVE</div><canvas id="boothCanvas" width="600" height="1800"></canvas></div>
+   <div class="booth-preview-wrap"><div class="booth-preview-tools"><div class="booth-preview-label">LIVE PREVIEW</div><button class="booth-drag-toggle" id="boothDragMode" type="button" aria-pressed="false">✋ จัดตำแหน่งรูป</button></div><canvas id="boothCanvas" width="600" height="1800"></canvas></div>
   </div>
   <div class="booth-footer"><button class="booth-reset" id="resetPhotoBooth" type="button">Reset all</button><button class="booth-download" id="downloadPhotoBooth" type="button">Download PNG ↓</button></div>
   <div class="status" id="boothStatus" style="color:#9c6579"></div>
@@ -533,6 +613,7 @@ init();
   let playing = false;
   let muted = true;
   let apiFailed = false;
+  let userInteracted = false;
 
   const playBtn = document.getElementById('music-toggle');
   const muteBtn = document.getElementById('mute-toggle');
@@ -576,7 +657,12 @@ init();
             muteBtn.textContent = '🔇';
             muteBtn.title = 'Unmute music';
             playBtn.textContent = 'Ⅱ';
-            status('กำลังเริ่มเพลงอัตโนมัติแบบปิดเสียง');
+            if (userInteracted) {
+              try { player.unMute(); player.setVolume(65); muted=false; muteBtn.textContent='🔊'; muteBtn.title='Mute music'; player.playVideo(); status('เปิดเสียงเพลงแล้ว'); }
+              catch(e) { status('แตะปุ่มเปิดเสียงเพื่อเริ่มฟังเพลง'); }
+            } else {
+              status('กำลังเริ่มเพลงอัตโนมัติแบบปิดเสียง · แตะหน้าจอเพื่อเปิดเสียง');
+            }
           },
           onStateChange: function(event) {
             if (event.data === YT.PlayerState.PLAYING) {
@@ -608,6 +694,22 @@ init();
     }
   };
 
+  // Audible autoplay is restricted by browsers. Start muted, then unlock
+  // sound on the visitor's first interaction outside the music controls.
+  function unlockSoundFromInteraction(event) {
+    if (userInteracted) return;
+    if (event && event.target && event.target.closest && event.target.closest('#music-player')) return;
+    if (!ready || !player) return;
+    userInteracted = true;
+    try {
+      player.unMute(); player.setVolume(65); muted=false;
+      muteBtn.textContent='🔊'; muteBtn.title='Mute music';
+      player.playVideo(); status('เปิดเสียงเพลงแล้ว');
+    } catch(e) { status('แตะปุ่มเปิดเสียงเพื่อเริ่มฟังเพลง'); }
+  }
+  document.addEventListener('pointerdown', unlockSoundFromInteraction, true);
+  document.addEventListener('keydown', unlockSoundFromInteraction, true);
+
   // Define the callback first, then load the API once.
   const api = document.createElement('script');
   api.src = 'https://www.youtube.com/iframe_api';
@@ -625,7 +727,8 @@ init();
       status(apiFailed ? 'โหลด YouTube ไม่สำเร็จ' : 'กำลังเชื่อมต่อ YouTube');
       return;
     }
-    if (playing) {
+    userInteracted = true;
+    if (playing && !muted) {
       player.pauseVideo();
     } else {
       player.unMute();
@@ -639,6 +742,7 @@ init();
   });
 
   muteBtn.addEventListener('click', function() {
+    userInteracted = true;
     if (!ready || !player) return;
     if (muted) {
       player.unMute();
@@ -646,6 +750,7 @@ init();
       muted = false;
       this.textContent = '🔊';
       this.title = 'Mute music';
+      player.playVideo();
     } else {
       player.mute();
       muted = true;
@@ -698,8 +803,21 @@ scrapbook:{
  const status=document.getElementById('boothStatus');
  const state=[0,1,2].map(()=>({img:null,zoom:1,panX:0,panY:0}));
  let W=BASE_W,H=BASE_H,frameKey='report',frameImg=null,renderSlots=[],drag=null,loadToken=0;
+ let mobileDragMode=false;
  const say=t=>status.textContent=t;
  const frameButtons=[...document.querySelectorAll('[data-frame]')];
+ const dragModeButton=document.getElementById('boothDragMode');
+ function setMobileDragMode(enabled){
+  mobileDragMode=!!enabled;
+  canvas.classList.toggle('drag-mode',mobileDragMode);
+  if(dragModeButton){
+   dragModeButton.classList.toggle('active',mobileDragMode);
+   dragModeButton.setAttribute('aria-pressed',String(mobileDragMode));
+   dragModeButton.textContent=mobileDragMode?'✓ โหมดจัดตำแหน่งรูป':'✋ จัดตำแหน่งรูป';
+  }
+  say(mobileDragMode?'โหมดจัดตำแหน่งรูป: ลากรูปเพื่อปรับตำแหน่ง':'โหมดเลื่อนหน้า: ปัดขึ้นลงเพื่อเลื่อนหน้าเว็บ');
+ }
+ if(dragModeButton)dragModeButton.addEventListener('click',()=>setMobileDragMode(!mobileDragMode));
 
  function pathPoly(c,poly){
   c.beginPath();c.moveTo(poly[0][0],poly[0][1]);
@@ -873,6 +991,7 @@ scrapbook:{
   return inside;
  }
  canvas.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'&&!mobileDragMode)return;
   const p=point(e),i=renderSlots.findIndex(poly=>inPoly(p,poly));
   if(i<0||!state[i].img)return;
   drag={index:i,x:p.x,y:p.y};canvas.classList.add('dragging');
@@ -908,9 +1027,159 @@ scrapbook:{
   },'image/png');
  });
  document.getElementById('openPhotoBooth').addEventListener('click',()=>{
-  const modal=document.getElementById('photoBoothModal');modal.classList.add('show');modal.style.display='flex';modal.setAttribute('aria-hidden','false');draw();
+  const modal=document.getElementById('photoBoothModal');modal.classList.add('show');modal.style.display='flex';modal.setAttribute('aria-hidden','false');modal.scrollTop=0;setMobileDragMode(false);draw();
  });
  loadFrame('report');
 })();</script>
+
+
+<script>
+(function(){
+ function sameDay(a,b){
+  return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+ }
+ function nextDate(month,day){
+  const now=new Date();let year=now.getFullYear();
+  let target=new Date(year,month-1,day,0,0,0,0);
+  if(sameDay(now,target))return target;
+  if(target<=now)target=new Date(year+1,month-1,day,0,0,0,0);
+  return target;
+ }
+ const targets={christmas:nextDate(12,25),newYear:nextDate(1,1)};
+ const lastRemaining={
+  christmas:targets.christmas.getTime()-Date.now(),
+  newYear:targets.newYear.getTime()-Date.now()
+ };
+
+ const overlay=document.getElementById('fireworksOverlay');
+ const canvas=document.getElementById('fireworksCanvas');
+ const ctx=canvas&&canvas.getContext?canvas.getContext('2d'):null;
+ const title=document.getElementById('fireworksTitle');
+ let particles=[],raf=0,burstTimer=0,hideTimer=0,fireworksEnd=0;
+ let activeCelebration='';
+
+ function resizeFireworks(){
+  if(!canvas||!ctx)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.floor(window.innerWidth*dpr);
+  canvas.height=Math.floor(window.innerHeight*dpr);
+  canvas.style.width=window.innerWidth+'px';
+  canvas.style.height=window.innerHeight+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+ }
+ function burst(){
+  if(!canvas||!ctx)return;
+  const w=window.innerWidth,h=window.innerHeight;
+  const x=w*(.16+Math.random()*.68);
+  const y=h*(.12+Math.random()*.48);
+  const hue=[38,48,330,190,270,15][Math.floor(Math.random()*6)];
+  const count=68+Math.floor(Math.random()*35);
+  for(let i=0;i<count;i++){
+   const angle=Math.PI*2*i/count+(Math.random()-.5)*.08;
+   const speed=1.3+Math.random()*4.3;
+   const life=55+Math.random()*45;
+   particles.push({
+    x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+    life,maxLife:life,hue:hue+(Math.random()*22-11),
+    size:1.2+Math.random()*2.2,gravity:.035+Math.random()*.035
+   });
+  }
+ }
+ function drawFireworks(){
+  if(!ctx||!overlay||!overlay.classList.contains('show')){raf=0;return;}
+  const w=window.innerWidth,h=window.innerHeight;
+  ctx.clearRect(0,0,w,h);
+  particles=particles.filter(p=>p.life>0);
+  for(const p of particles){
+   p.x+=p.vx;p.y+=p.vy;p.vy+=p.gravity;
+   p.vx*=.992;p.vy*=.992;p.life--;
+   const alpha=Math.max(0,p.life/p.maxLife);
+   ctx.beginPath();
+   ctx.fillStyle='hsla('+p.hue+',100%,72%,'+alpha+')';
+   ctx.shadowBlur=12;ctx.shadowColor='hsla('+p.hue+',100%,65%,'+alpha+')';
+   ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+  }
+  ctx.shadowBlur=0;
+  if(Date.now()<fireworksEnd||particles.length){
+   raf=requestAnimationFrame(drawFireworks);
+  }else{
+   raf=0;
+   ctx.clearRect(0,0,w,h);
+  }
+ }
+ function celebrate(kind){
+  if(!overlay||!ctx)return;
+  activeCelebration=kind;
+  if(title)title.textContent=kind==='christmas'?'Merry Christmas!':'Happy New Year!';
+  overlay.classList.add('show');
+  overlay.setAttribute('aria-hidden','false');
+  resizeFireworks();
+  particles=[];
+  fireworksEnd=Date.now()+14000;
+  burst();
+  if(burstTimer)clearInterval(burstTimer);
+  if(hideTimer)clearTimeout(hideTimer);
+  burstTimer=setInterval(()=>{
+   if(Date.now()<fireworksEnd)burst();
+   else{clearInterval(burstTimer);burstTimer=0;}
+  },380);
+  if(!raf)raf=requestAnimationFrame(drawFireworks);
+  hideTimer=setTimeout(()=>{
+   overlay.classList.remove('show');
+   overlay.setAttribute('aria-hidden','true');
+   if(ctx)ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+   particles=[];activeCelebration='';
+  },16000);
+ }
+ function celebrateOnce(key,target){
+  const marker='cooheart-fireworks-'+key+'-'+target.getFullYear();
+  try{if(sessionStorage.getItem(marker))return;sessionStorage.setItem(marker,'1');}catch(e){}
+  celebrate(key);
+ }
+ function render(id,dateId,target,remaining){
+  const root=document.getElementById(id),label=document.getElementById(dateId);
+  if(!root||!label)return;
+  label.textContent=target.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const ms=Math.max(0,remaining);
+  const values=[
+   Math.floor(ms/86400000),
+   Math.floor(ms%86400000/3600000),
+   Math.floor(ms%3600000/60000),
+   Math.floor(ms%60000/1000)
+  ];
+  root.querySelectorAll('strong').forEach((el,i)=>el.textContent=String(values[i]??0).padStart(2,'0'));
+ }
+ function update(){
+  const now=new Date();
+  for(const [key,month,day] of [['christmas',12,25],['newYear',1,1]]){
+   if(now>=targets[key]&&!sameDay(now,targets[key])){
+    targets[key]=nextDate(month,day);
+    lastRemaining[key]=targets[key].getTime()-now.getTime();
+   }
+   const remaining=targets[key].getTime()-now.getTime();
+   if(lastRemaining[key]>0&&remaining<=0){
+    celebrateOnce(key,targets[key]);
+   }
+   // If the page is opened right at midnight, still show the celebration.
+   if(remaining<=0&&sameDay(now,targets[key])&&now.getHours()===0&&now.getMinutes()===0&&now.getSeconds()<=2&&lastRemaining[key]<=0){
+    celebrateOnce(key,targets[key]);
+   }
+   lastRemaining[key]=remaining;
+   render(key==='christmas'?'christmasCountdown':'newYearCountdown',
+    key==='christmas'?'christmasCountdownDate':'newYearCountdownDate',
+    targets[key],remaining);
+  }
+ }
+ window.addEventListener('resize',resizeFireworks,{passive:true});
+ update();
+ window.setInterval(update,1000);
+})();
+</script>
+
+
+<div id="fireworksOverlay" aria-hidden="true">
+ <canvas id="fireworksCanvas"></canvas>
+ <div id="fireworksMessage"><span id="fireworksTitle">Merry Christmas!</span><small>MADE WITH LOVE FOR COOHEART ♡</small></div>
+</div>
 
 </body></html>
