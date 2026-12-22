@@ -536,9 +536,26 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 @media(max-width:450px){#galleryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.wish-gallery-card{padding:7px}}
 @media(max-width:600px){#wishCardModal{padding:10px}#wishCardModal .wish-dialog{padding:14px;max-height:95vh;max-height:95dvh}.wish-head h2{font-size:21px}.wish-stage{width:min(100%,320px)}.wish-actions .primary{width:100%}}
 @media(prefers-reduced-motion:reduce){.wish-gift,.wish-stage img{animation:none!important}}
-
+/* Small keepsake extras: search, sharing and a short celebration. */
+.gallery-search{margin:15px 0 10px}
+.gallery-search label{display:block;font-size:12px;font-weight:700;color:#765764;margin-bottom:5px}
+.gallery-search input{width:100%;min-height:42px;border:1px solid #e4cfd0;border-radius:13px;padding:10px 13px;background:#fff;color:#59454b;font-size:14px}
+.gallery-search input:focus-visible{outline:2px solid #b78d9c;outline-offset:2px}
+.gallery-search-count{margin:7px 0 10px!important;font-size:11px!important}
+.gallery-empty{grid-column:1/-1;text-align:center;padding:18px}
+.wish-serial{margin:6px 0 0!important;color:#a08049!important;font-size:10px!important;font-weight:650;letter-spacing:.05em;overflow-wrap:anywhere}
+.wish-healing{font-family:Georgia,serif;font-size:15px!important;font-style:italic;color:#8c586c!important;line-height:1.5}
+.wish-actions #wishCardShare{min-height:44px;font-weight:650;white-space:nowrap}
+.wish-share-fallback{font-size:12px!important;color:#856972!important;line-height:1.5;margin:10px auto 0!important}
+.wish-share-fallback a{color:#9c6579;font-weight:700}
+.wish-celebration{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;border-radius:8px}
+.wish-celebration span{position:absolute;top:-12%;left:var(--x);font-size:var(--size);color:#fff;text-shadow:0 0 6px #fff,0 1px 5px #7e735a;opacity:0;animation:wishSnowFall var(--duration) var(--delay) ease-in-out forwards}
+.wish-celebration .wish-sparkle{top:var(--y);color:#ffe5a5;text-shadow:0 0 9px #fff,0 0 14px #eab85b;animation:wishTwinkle var(--duration) var(--delay) ease-out forwards}
+@keyframes wishSnowFall{0%{opacity:0;transform:translate(0,-10px)}12%{opacity:.95}85%{opacity:.85}100%{opacity:0;transform:translate(var(--drift),650px) rotate(160deg)}}
+@keyframes wishTwinkle{0%{opacity:0;transform:scale(.15) rotate(-25deg)}28%{opacity:1;transform:scale(1.2) rotate(15deg)}65%{opacity:.8}100%{opacity:0;transform:scale(.2) rotate(50deg)}}
+@media(prefers-reduced-motion:reduce){.wish-celebration{display:none}}
 </style></head>
-<body data-wish-card-version="8">
+<body data-wish-card-version="9">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
 <div class="wrap" id="publicPage">
@@ -597,20 +614,24 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
   <div class="wish-stage">
    <div id="wishGift" class="wish-gift" aria-hidden="true">🎁</div>
    <img id="wishCardPreview" class="hidden" alt="การ์ดคำอวยพรที่สุ่มได้">
+   <div class="wish-celebration" id="wishCelebration" aria-hidden="true"></div>
   </div>
   <p id="wishFrameLabel" class="wish-status"></p>
+  <p id="wishSerial" class="wish-serial hidden"></p>
   <p id="wishCardStatus" class="wish-status" role="status" aria-live="polite">กำลังเตรียมการ์ดของคุณ...</p>
   <div class="wish-actions">
    <button id="wishCardRetry" class="lightbtn hidden" type="button">ลองสร้างการ์ดอีกครั้ง</button>
    <a id="wishCardDownload" class="primary wish-download hidden" download="Cooheart-Wish-Card.png" aria-disabled="true">Download PNG ↓</a>
+   <button id="wishCardShare" class="lightbtn hidden" type="button">Share Card ↗</button>
    <button class="lightbtn" type="button" data-close="wishCardModal">Close</button>
   </div>
+  <p id="wishShareFallback" class="wish-share-fallback hidden" role="status">เบราว์เซอร์นี้ไม่สามารถแชร์ไฟล์รูปโดยตรงได้ ให้ดาวน์โหลด PNG แล้วแนบรูปในโพสต์ของคุณ · <a href="https://twitter.com/intent/tweet?text=A%20little%20Christmas%20wish%20for%20Cooheart%20%E2%99%A1&amp;url=https%3A%2F%2Fpcn7.github.io%2Fcooheart-christmas%2F" target="_blank" rel="noopener noreferrer">Open X ↗</a></p>
   <p id="wishMobileHint" class="filehint hidden">หากมือถือไม่ดาวน์โหลดอัตโนมัติ ให้กดค้างที่รูปแล้วเลือกบันทึกภาพ</p>
  </div>
 </div>
 
 <div class="modal" id="detailModal"><div class="dialog"><h2 id="detailName">A little memory ♡</h2><img id="detailImage" class="detail-image hidden" alt="ornament image"><p id="detailMessage"></p><p id="detailDate" class="filehint"></p><div class="dialog-actions" style="flex-wrap:wrap;align-items:center"><button type="button" class="primary" id="detailWishCard">🎁 Download Wish Card</button><button class="lightbtn" data-close="detailModal">Close</button></div></div></div>
-<div class="modal" id="galleryModal"><div class="dialog" style="width:min(100%,760px)"><h2>All little memories ♡</h2><p>ทุกคำอวยพรทั้งเก่าและใหม่สามารถดาวน์โหลดเป็นการ์ดได้ กดปุ่ม Download Card ใต้รายการที่ต้องการ</p><div class="gallery-grid" id="galleryGrid"></div><div class="dialog-actions"><button class="darkbtn" data-close="galleryModal">Close</button></div></div></div>
+<div class="modal" id="galleryModal"><div class="dialog" style="width:min(100%,760px)"><h2>All little memories ♡</h2><p>ทุกคำอวยพรทั้งเก่าและใหม่สามารถดาวน์โหลดเป็นการ์ดได้ กดปุ่ม Download Card ใต้รายการที่ต้องการ</p><div class="gallery-search"><label for="gallerySearch">Search by fan name</label><input id="gallerySearch" type="search" placeholder="Type a name or username..." autocomplete="off"></div><p id="gallerySearchCount" class="gallery-search-count" role="status" aria-live="polite"></p><div class="gallery-grid" id="galleryGrid"></div><div class="dialog-actions"><button class="darkbtn" data-close="galleryModal">Close</button></div></div></div>
 <div class="modal" id="aboutModal"><div class="dialog"><h2 id="aboutTitle">Cooheart's Christmas Project ♡</h2><p>พื้นที่เล็ก ๆ ที่แฟนคลับทุกคนช่วยกันเติมความรัก รูปภาพ และความทรงจำลงบนต้นคริสต์มาสต้นเดียวกัน</p><p>โพสต์จะแสดงทันทีหลังส่ง โปรดส่งเฉพาะรูปและข้อความที่เหมาะสมและยินยอมให้เผยแพร่ต่อสาธารณะ</p><div class="dialog-actions"><button class="darkbtn" data-close="aboutModal">Close</button></div></div></div>
 
 <div class="modal" id="photoBoothModal" aria-hidden="true">
@@ -745,7 +766,64 @@ const WISH_FRAMES=[
  {src:'./wish-red.png',name:'Happy New Year · Red',paper:'#fff5e6',ink:'#70243b',message:[273,760,548,322],sender:[330,1165,418,58]}
 ];
 const WISH_PHOTO=[124,237,836,478];
-let wishCurrent=null,wishDetail=null,wishRenderToken=0,wishBlobUrl=null,wishBusy=false,wishReturnModal=null;
+let wishCurrent=null,wishDetail=null,wishRenderToken=0,wishBlobUrl=null,wishPngBlob=null,wishBusy=false,wishReturnModal=null;
+const WISH_HEALING=[
+ "May the love you give find its way back to you.",
+ "You are worthy of all the little joys life brings.",
+ "May your heart find peace in the gentlest moments.",
+ "You make the world a little brighter just by being here.",
+ "May this season bring you the warmth you deserve.",
+ "Even on the quiet days, you are enough.",
+ "May your days be soft and your dreams feel close.",
+ "The kindness you share is a beautiful gift.",
+ "May you always find a little sunshine in the darkest days.",
+ "Take your time. Beautiful things bloom in their own season.",
+ "You deserve a life filled with gentle moments and good love.",
+ "May the coming year be kind to your heart."
+];
+function wishHealingLine(){return WISH_HEALING[Math.floor(Math.random()*WISH_HEALING.length)]}
+function wishRecordKey(id,nickname,message,imagePath){
+ return id!=null?'record:'+String(id):JSON.stringify([nickname||'',message||'',imagePath||'']);
+}
+function wishKeepsakeNumber(id,key){
+ const raw=String(id??'');
+ if(/^\d+$/.test(raw))return raw.padStart(4,'0');
+ // A stable numeric code from the record identity, independent of sorting.
+ let a=2166136261,b=5381;
+ for(const ch of key){const code=ch.codePointAt(0);a=Math.imul(a^code,16777619)>>>0;b=Math.imul(b,33)^code}
+ return String((a*256+(b>>>0)%256)%1000000000000).padStart(4,'0');
+}
+let wishCelebrationTimer=null;
+function wishSparkles(){
+ const layer=$('wishCelebration');
+ clearTimeout(wishCelebrationTimer);layer.replaceChildren();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!wishModal.classList.contains('show'))return;
+ for(let i=0;i<28;i++){
+  const el=document.createElement('span'),star=i%3===0;
+  el.className=star?'wish-sparkle':'wish-snow';
+  el.textContent=star?'✧':'❄';
+  el.style.setProperty('--x',(Math.random()*96+2)+'%');
+  el.style.setProperty('--y',(Math.random()*85+5)+'%');
+  el.style.setProperty('--size',(9+Math.random()*13)+'px');
+  el.style.setProperty('--duration',(star?1+Math.random():2+Math.random())+'s');
+  el.style.setProperty('--delay',(Math.random()*.65)+'s');
+  el.style.setProperty('--drift',(Math.random()*70-35)+'px');
+  layer.appendChild(el);
+ }
+ wishCelebrationTimer=setTimeout(()=>layer.replaceChildren(),3900);
+}
+async function wishShareCard(){
+ if(!wishPngBlob||!wishCurrent||wishBusy)return;
+ const fallback=$('wishShareFallback');fallback.classList.add('hidden');
+ try{
+  const files=[new File([wishPngBlob],wishDownload.download,{type:'image/png'})];
+  if(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files})){
+   await navigator.share({files,title:'My Christmas Wish Card'});return;
+  }
+ }catch(error){if(error.name==='AbortError')return}
+ fallback.classList.remove('hidden');
+}
+$('wishCardShare').addEventListener('click',wishShareCard);
 const wishAssignedFrames=new Map();
 function wishFrameFor(key){
  if(!wishAssignedFrames.has(key))wishAssignedFrames.set(key,WISH_FRAMES[Math.floor(Math.random()*WISH_FRAMES.length)]);
@@ -924,6 +1002,8 @@ async function wishRender(){
  wishDownload.classList.add('hidden');wishDownload.setAttribute('aria-disabled','true');
  $('wishCardRetry').classList.add('hidden');$('wishMobileHint').classList.add('hidden');
  $('wishFrameLabel').textContent='';
+ $('wishSerial').classList.add('hidden');$('wishCardShare').classList.add('hidden');$('wishShareFallback').classList.add('hidden');
+ $('wishCardStatus').classList.remove('wish-healing');
  wishSetStatus('กำลังเปิดของขวัญและเตรียมการ์ด...');
  let photoUrl=null;
  try{
@@ -942,13 +1022,15 @@ async function wishRender(){
   ctx.fillStyle=frame.paper;ctx.fillRect(0,0,1080,1350);
   wishDrawPhoto(ctx,photo,frame);
   wishDrawText(ctx,current.message||'A little photo memory ♡',frame.message,{max:42,min:14,color:frame.ink});
-  wishDrawText(ctx,current.nickname,frame.sender,{max:38,min:14,color:frame.ink,weight:700});
+  const [nx,ny,nw,nh]=frame.sender;
+  wishDrawText(ctx,current.nickname,[nx,ny,nw,nh-20],{max:33,min:12,color:frame.ink,weight:700});
+  wishDrawText(ctx,'Christmas Keepsake No. '+current.serial,[nx,ny+nh-20,nw,20],{max:15,min:9,color:frame.ink,weight:500});
   // The transparent mask goes last: foreground Cooheart, snowmen and lettering stay on top.
   ctx.drawImage(overlay,0,0,1080,1350);
   const blob=await wishCanvasBlob(canvas);
   if(token!==wishRenderToken||current!==wishCurrent)return;
   if(wishBlobUrl)URL.revokeObjectURL(wishBlobUrl);
-  wishBlobUrl=URL.createObjectURL(blob);
+  wishPngBlob=blob;wishBlobUrl=URL.createObjectURL(blob);
   wishPreview.src=wishBlobUrl;
   wishDownload.href=wishBlobUrl;
   wishDownload.download='Cooheart-Wish-'+frame.src.replace(/^\.\/wish-/,'').replace(/\.png$/,'')+'.png';
@@ -956,7 +1038,11 @@ async function wishRender(){
   wishDownload.classList.remove('hidden');wishDownload.setAttribute('aria-disabled','false');
   $('wishMobileHint').classList.remove('hidden');
   $('wishFrameLabel').textContent=frame.name;
-  wishSetStatus('ขอบคุณที่มาเติมความรักให้ต้นคริสต์มาส ♡');
+  $('wishSerial').textContent='Christmas Keepsake No. '+current.serial;$('wishSerial').classList.remove('hidden');
+  $('wishCardShare').classList.remove('hidden');
+  if(current.healing){$('wishCardStatus').classList.add('wish-healing');wishSetStatus(current.healing)}
+  else wishSetStatus('ขอบคุณที่มาเติมความรักให้ต้นคริสต์มาส ♡');
+  wishSparkles();
  }catch(error){
   if(token!==wishRenderToken)return;
   console.warn('Wish card render failed',error);
@@ -967,16 +1053,17 @@ async function wishRender(){
   if(token===wishRenderToken)wishBusy=false;
  }
 }
-function openWishCard({nickname,message,file=null,imagePath=null,returnTo=null}){
+function openWishCard({id=null,nickname,message,file=null,imagePath=null,returnTo=null,healing=null}){
  wishReturnModal=returnTo;
- const key=JSON.stringify([nickname||'',message||'',imagePath||'']);
+ const key=wishRecordKey(id,nickname,message,imagePath);
  if(wishCurrent&&wishCurrent.key===key&&(wishBlobUrl||wishBusy)){
-  wishShowModal();return;
+  wishShowModal();if(wishBlobUrl)wishSparkles();return;
  }
  ++wishRenderToken;wishBusy=false;
  if(wishBlobUrl){URL.revokeObjectURL(wishBlobUrl);wishBlobUrl=null}
+ wishPngBlob=null;
  wishPreview.removeAttribute('src');wishDownload.removeAttribute('href');
- wishCurrent={nickname,message,file,imagePath,key,frame:wishFrameFor(key)};
+ wishCurrent={nickname,message,file,imagePath,key,serial:wishKeepsakeNumber(id,key),healing,frame:wishFrameFor(key)};
  $('wishCardReopen').classList.remove('hidden');
  wishShowModal();
  // Rendering errors must not alter the already successful database submission.
@@ -985,7 +1072,7 @@ function openWishCard({nickname,message,file=null,imagePath=null,returnTo=null})
 function openWishFromRecord(o,returnTo){
  if(!o)return;
  closeModal(returnTo);
- openWishCard({nickname:o.nickname,message:o.message,imagePath:o.image_path,returnTo});
+ openWishCard({id:o.id,nickname:o.nickname,message:o.message,imagePath:o.image_path,returnTo});
 }
 $('detailWishCard').addEventListener('click',()=>openWishFromRecord(wishDetail,'detailModal'));
 $('wishCardRetry').addEventListener('click',wishRender);
@@ -993,10 +1080,11 @@ $('wishCardReopen').addEventListener('click',()=>{
  if(!wishCurrent)return;
  wishReturnModal=null;
  wishShowModal();
- if(!wishBlobUrl&&!wishBusy)void wishRender();
+ if(!wishBlobUrl&&!wishBusy)void wishRender();else if(wishBlobUrl)wishSparkles();
 });
 function closeWishCard(){
  closeModal('wishCardModal');wishModal.setAttribute('aria-hidden','true');
+ clearTimeout(wishCelebrationTimer);$('wishCelebration').replaceChildren();
  const destination=wishReturnModal;wishReturnModal=null;
  if(destination)openModal(destination);
 }
@@ -1008,14 +1096,19 @@ document.addEventListener('keydown',e=>{
 });
 
 $('submitOrnament').addEventListener('click',async()=>{const nickname=$('nickname').value.trim(),message=$('message').value.trim(),file=$('photoInput').files[0],type=$('ornamentType').value;if(!nickname){toast('กรุณาใส่ชื่อเล่น');return}if(!message&&!file){toast('กรุณาใส่ข้อความหรือเลือกรูปอย่างน้อยหนึ่งอย่าง');return}if(nickname.length>30||message.length>300){toast('ชื่อหรือข้อความยาวเกินกำหนด');return}if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){toast('ไฟล์รูปไม่ถูกต้องหรือมีขนาดเกิน 5 MB');return}const btn=$('submitOrnament');btn.disabled=true;btn.textContent='กำลังแขวน...';$('uploadStatus').textContent='กำลังบันทึกข้อมูล';let path=null;try{if(file){path=`${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;const up=await db.storage.from(ORNAMENT_BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(up.error)throw up.error}
- const {error}=await db.from('ornaments').insert({nickname,message:message||'',image_path:path,ornament_type:file&&type==='photo'?'photo':type});if(error){if(path)await db.storage.from(ORNAMENT_BUCKET).remove([path]);throw error}closeModal('uploadModal');$('nickname').value='';$('message').value='';$('photoInput').value='';$('photoPreview').classList.add('hidden');$('uploadStatus').textContent='';toast('แขวนความรักบนต้นไม้เรียบร้อยแล้ว ♡');openWishCard({nickname,message,file,imagePath:path});try{await loadOrnaments()}catch(refreshError){console.warn('Wish saved; tree refresh failed',refreshError)}}catch(e){console.error(e);$('uploadStatus').textContent=e.message||'เกิดข้อผิดพลาด';toast('ส่งไม่สำเร็จ: '+(e.message||'โปรดลองอีกครั้ง'))}finally{btn.disabled=false;btn.textContent='Hang on the tree'}});
+ const {data:saved,error}=await db.from('ornaments').insert({nickname,message:message||'',image_path:path,ornament_type:file&&type==='photo'?'photo':type}).select('id').single();if(error){if(path)await db.storage.from(ORNAMENT_BUCKET).remove([path]);throw error}closeModal('uploadModal');$('nickname').value='';$('message').value='';$('photoInput').value='';$('photoPreview').classList.add('hidden');$('uploadStatus').textContent='';const healing=wishHealingLine();toast(healing);openWishCard({id:saved?.id,nickname,message,file,imagePath:path,healing});try{await loadOrnaments()}catch(refreshError){console.warn('Wish saved; tree refresh failed',refreshError)}}catch(e){console.error(e);$('uploadStatus').textContent=e.message||'เกิดข้อผิดพลาด';toast('ส่งไม่สำเร็จ: '+(e.message||'โปรดลองอีกครั้ง'))}finally{btn.disabled=false;btn.textContent='Hang on the tree'}});
 function openWishGallery(){renderGallery();openModal('galleryModal')}
 $('galleryBtn').addEventListener('click',openWishGallery);
 $('allWishCardsBtn').addEventListener('click',openWishGallery);
+$('gallerySearch').addEventListener('input',renderGallery);
+function wishSearchName(value){return String(value??'').normalize('NFKC').trim().toLocaleLowerCase()}
 function renderGallery(){
  const g=$('galleryGrid');g.innerHTML='';
- if(!ornaments.length){const empty=document.createElement('p');empty.textContent='ยังไม่มีคำอวยพร หรือกำลังโหลดข้อมูล กรุณารอสักครู่';g.appendChild(empty);return}
- ornaments.forEach(o=>{
+ const query=wishSearchName($('gallerySearch').value);
+ const matches=ornaments.filter(o=>wishSearchName(o.nickname).includes(query));
+ $('gallerySearchCount').textContent=query?matches.length+' / '+ornaments.length+' wishes':ornaments.length+' wishes';
+ if(!matches.length){const empty=document.createElement('p');empty.className='gallery-empty';empty.textContent=query?'ไม่พบคำอวยพรของชื่อนี้ · No matching wishes':'ยังไม่มีคำอวยพร หรือกำลังโหลดข้อมูล กรุณารอสักครู่';g.appendChild(empty);return}
+ matches.forEach(o=>{
   const card=document.createElement('article');card.className='gallery-card wish-gallery-card';
   const detail=document.createElement('button');detail.type='button';detail.className='gallery-open';
   const url=ornamentUrl(o.image_path);
