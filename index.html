@@ -593,21 +593,57 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 .tree-wish-hint{position:absolute;left:63%;top:3.4%;z-index:7;max-width:34%;width:146px;text-align:left;color:#ffedbb;font-size:clamp(9px,1.45vw,12px);font-weight:600;line-height:1.35;text-shadow:0 1px 4px #061023,0 0 8px #061023aa;pointer-events:none}
 @media(max-width:600px){.tree-wish-hint{top:2.8%;font-size:10px;max-width:34%;width:115px}}
 
-#makeWishModal{z-index:27}
-#makeWishModal .dialog{width:min(100%,390px);text-align:center;padding:24px 20px 20px;background:linear-gradient(145deg,#fff9ed,#f9ebdc);color:#745b63}
-.make-wish-symbol{font-size:48px;line-height:1.2;color:#d7aa50;text-shadow:0 0 25px #e9bd6d88;margin-bottom:8px}
+#makeWishModal{z-index:27;transition:background-color .42s ease}
+#makeWishModal.is-flying{background:transparent!important}
+#makeWishModal.is-flying .dialog{opacity:0;transform:scale(.94) translateY(-12px);visibility:hidden;pointer-events:none;transition:opacity .35s ease,transform .35s ease,visibility 0s .35s}
+#makeWishModal.is-revealed .dialog{animation:wishReturn .55s cubic-bezier(.18,.72,.25,1) both}
+@keyframes wishReturn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+#makeWishModal.is-revealed .make-wish-copy{animation:wishWordsGlow 2.7s ease-in-out 2}
+@keyframes wishWordsGlow{0%,100%{text-shadow:0 0 0 transparent}50%{text-shadow:0 0 8px #e5b75b92,0 0 19px #f5d88a80}}
+.make-wish-release{position:absolute;left:50%;top:48%;font-size:var(--size);color:#fff3cd;line-height:1;pointer-events:none;text-shadow:0 0 8px #ffe9a0,0 0 17px #ffc65b;opacity:0;animation:wishReleaseSpark var(--life) var(--delay) cubic-bezier(.14,.56,.33,1) forwards}
+@keyframes wishReleaseSpark{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}18%{opacity:1;transform:translate(calc(-50% + var(--rx) * .12),calc(-50% + var(--ry) * .12)) scale(1.1)}65%{opacity:.78}100%{opacity:0;transform:translate(calc(-50% + var(--rx)),calc(-50% + var(--ry))) scale(.45)}}
+@media(prefers-reduced-motion:reduce){#makeWishModal,#makeWishModal.is-flying .dialog{transition:none}#makeWishModal.is-revealed .dialog,#makeWishModal.is-revealed .make-wish-copy,.make-wish-release{animation:none!important}}
+
+#makeWishModal .dialog{position:relative;z-index:1;width:min(100%,390px);text-align:center;padding:24px 20px 20px;background:linear-gradient(145deg,#fff9ed,#f9ebdc);color:#745b63}
+.make-wish-symbol{position:relative;isolation:isolate;display:grid;place-items:center;width:76px;height:76px;margin:0 auto 8px;font-size:48px;line-height:1.2;color:#d7aa50;text-shadow:0 0 25px #e9bd6d88}
+.make-wish-symbol:before,.make-wish-symbol:after{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;pointer-events:none}
+.make-wish-symbol:before{background:radial-gradient(circle,#ffefbb 0%,#ffe8a099 43%,transparent 72%);opacity:.9}
+.make-wish-symbol:after{inset:6px;border:1px solid #dbac5a5e;box-shadow:0 0 18px #f8d58744}
+#makeWishModal.is-praying .make-wish-symbol:before{animation:wishPrayerHalo 4s ease-in-out infinite}
+#makeWishModal.is-praying .make-wish-symbol:after{animation:wishPrayerRing 4s ease-out infinite}
+#makeWishModal.is-praying .dialog{animation:wishPrayerRoom 4s ease-in-out infinite}
+#makeWishModal.is-sent .make-wish-symbol:before{animation:wishPrayerBlessing 1.45s ease-out both}
+.make-wish-ambient{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .45s ease;background:radial-gradient(ellipse at 50% 48%,#f1c66a20 0%,#e3b35b0a 35%,transparent 65%)}
+#makeWishModal.is-praying .make-wish-ambient{opacity:1}
+.make-wish-ambient-spark{position:absolute;left:var(--px);top:var(--py);color:#ffedb5;font-size:var(--size);line-height:1;text-shadow:0 0 8px #ffe5a6,0 0 18px #eab45c;opacity:0;animation:wishPrayerSpark var(--life) var(--wait) ease-in-out infinite;will-change:opacity,transform}
+@keyframes wishPrayerHalo{0%,100%{transform:scale(.88);opacity:.55}50%{transform:scale(1.24);opacity:1}}
+@keyframes wishPrayerRing{0%{transform:scale(.75);opacity:0}24%{opacity:.65}85%,100%{transform:scale(1.55);opacity:0}}
+@keyframes wishPrayerRoom{0%,100%{box-shadow:0 20px 80px #0007,0 0 20px #f1c66a21}50%{box-shadow:0 20px 80px #0007,0 0 48px #f1c66a4d}}
+@keyframes wishPrayerSpark{0%,100%{opacity:0;transform:translate3d(0,8px,0) scale(.5)}25%{opacity:.85}55%{opacity:.65;transform:translate3d(var(--drift),-13px,0) scale(1.05)}85%{opacity:0;transform:translate3d(calc(var(--drift) * 1.6),-34px,0) scale(.65)}}
+@keyframes wishPrayerBlessing{0%{transform:scale(.85);opacity:.5}35%{transform:scale(1.65);opacity:1}100%{transform:scale(1.05);opacity:.7}}
+@media(prefers-reduced-motion:reduce){#makeWishModal.is-praying .make-wish-symbol:before,#makeWishModal.is-praying .make-wish-symbol:after,#makeWishModal.is-praying .dialog,#makeWishModal.is-sent .make-wish-symbol:before,.make-wish-ambient-spark{animation:none!important}.make-wish-ambient{transition:none}}
+
 #makeWishModal h2{font-size:25px;margin:5px 0 12px}
 #makeWishModal .make-wish-copy{font:italic 17px/1.55 Georgia,serif;color:#825966;margin:8px 0 14px}
 #makeWishModal .make-wish-note{font:12px/1.5 system-ui,sans-serif;color:#947a7a;margin:0 0 16px}
 #makeWishModal .make-wish-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 #makeWishModal .make-wish-actions button{min-height:42px;font-size:13px}
 #makeWishStars{position:fixed;inset:0;z-index:28;pointer-events:none;overflow:hidden}
-.make-wish-meteor{position:absolute;left:var(--sx);top:var(--sy);width:clamp(90px,18vw,190px);height:3px;border-radius:50%;background:linear-gradient(90deg,transparent,#ffe1a5bb,#fffbda);box-shadow:0 0 12px #ffdf85a0;transform-origin:right center;opacity:0;animation:makeWishMeteor var(--duration) var(--delay) ease-out forwards}
-.make-wish-meteor:after{content:"";position:absolute;right:-1px;top:-3px;width:9px;height:9px;border-radius:50%;background:#fff9df;box-shadow:0 0 11px 4px #ffe8a8}
-@keyframes makeWishMeteor{0%{opacity:0;transform:translate(0,0) rotate(145deg) scaleX(.3)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(-58vw,55vh) rotate(145deg) scaleX(1)}}
+.make-wish-meteor{position:absolute;left:var(--sx);top:var(--sy);width:0;height:0;transform-origin:0 0;opacity:0;will-change:transform,opacity;animation:makeWishMeteor var(--duration) var(--delay) linear forwards}
+/* The head glides independently of the soft, expanding and dissipating trail. */
+.make-wish-meteor:before{content:"";position:absolute;right:0;top:calc(var(--thickness) * -.5);width:var(--length);height:var(--thickness);border-radius:999px;background:linear-gradient(90deg,transparent 0%,#ffbc5a00 12%,#ffca7950 46%,#ffdfa7c0 86%,#fffbe3 100%);box-shadow:0 0 8px #ffcf7555;transform-origin:right center;transform:scaleX(.03);animation:makeWishTail var(--duration) var(--delay) ease-in-out forwards}
+.make-wish-meteor:after{content:"";position:absolute;left:0;top:0;width:var(--head);height:var(--head);transform:translate(-50%,-50%);border-radius:50%;background:#fffbea;box-shadow:0 0 5px 2px #fff1c9b5,0 0 15px 5px #ffd17775,0 0 25px #ffac4d55}
+@keyframes makeWishMeteor{
+ 0%{opacity:0;transform:translate3d(0,0,0) rotate(var(--angle))}
+ 13%{opacity:.95}
+ 58%{opacity:1}
+ 84%{opacity:.64}
+ 100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) rotate(var(--angle))}
+}
+@keyframes makeWishTail{0%{transform:scaleX(.03);opacity:0}24%{transform:scaleX(.74);opacity:.85}51%{transform:scaleX(1);opacity:1}78%{transform:scaleX(.83);opacity:.55}100%{transform:scaleX(.32);opacity:0}}
 @media(prefers-reduced-motion:reduce){.make-wish-meteor{display:none}}
 </style></head>
-<body data-wish-card-version="19">
+<body data-wish-card-version="22">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div id="makeWishStars" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
@@ -705,7 +741,8 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 
 <div class="modal" id="detailModal"><div class="dialog"><h2 id="detailName">A little memory ♡</h2><img id="detailImage" class="detail-image hidden" alt="ornament image"><p id="detailMessage"></p><p id="detailDate" class="filehint"></p><div class="dialog-actions" style="flex-wrap:wrap;align-items:center"><button type="button" class="primary" id="detailWishCard">🎁 Download Wish Card</button><button class="lightbtn" data-close="detailModal">Close</button></div></div></div>
 <div class="modal" id="galleryModal"><div class="dialog" style="width:min(100%,760px)"><h2>All little memories ♡</h2><p>ทุกคำอวยพรทั้งเก่าและใหม่สามารถดาวน์โหลดเป็นการ์ดได้ กดปุ่ม Download Card ใต้รายการที่ต้องการ</p><div class="gallery-search"><label for="gallerySearch">Search by fan name</label><input id="gallerySearch" type="search" placeholder="Type a name or username..." autocomplete="off"></div><p id="gallerySearchCount" class="gallery-search-count" role="status" aria-live="polite"></p><div class="gallery-grid" id="galleryGrid"></div><div class="dialog-actions"><button class="darkbtn" data-close="galleryModal">Close</button></div></div></div>
-<div class="modal" id="makeWishModal" aria-hidden="true">
+<div class="modal" id="makeWishModal" aria-hidden="true" tabindex="-1">
+ <div class="make-wish-ambient" id="makeWishAmbient" aria-hidden="true"></div>
  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="makeWishTitle">
   <div class="make-wish-symbol" aria-hidden="true">✦</div>
   <h2 id="makeWishTitle">Make a Wish ♡</h2>
@@ -946,24 +983,78 @@ const STAR_WISH_LINES=[
  'Even the smallest wish can hold the brightest hope.',
  'May the love you send into the world come back to you.'
 ];
-let starWishSent=false,starWishTimer=null;
+let starWishSent=false,starWishTimer=null,starWishLaunchTimer=null,starWishRevealTimer=null;
 function clearWishMeteors(){clearTimeout(starWishTimer);$('makeWishStars').replaceChildren()}
 function launchWishMeteors(){
  clearWishMeteors();
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const layer=$('makeWishStars');
+ const layer=$('makeWishStars'),vw=Math.max(1,window.innerWidth),vh=Math.max(1,window.innerHeight);
  for(let i=0;i<7;i++){
   const star=document.createElement('span');star.className='make-wish-meteor';
-  star.style.setProperty('--sx',(54+Math.random()*42)+'vw');
-  star.style.setProperty('--sy',(1+Math.random()*31)+'vh');
-  star.style.setProperty('--delay',(i*.13)+'s');
-  star.style.setProperty('--duration',(1.5+Math.random()*.5)+'s');
+  const dx=-vw*(.36+Math.random()*.32),dy=vh*(.28+Math.random()*.34);
+  const speed=2.05+Math.random()*.85,delay=i*.29+Math.random()*.16;
+  star.style.setProperty('--sx',(.47+Math.random()*.48)*vw+'px');
+  star.style.setProperty('--sy',(.01+Math.random()*.24)*vh+'px');
+  star.style.setProperty('--dx',dx+'px');star.style.setProperty('--dy',dy+'px');
+  star.style.setProperty('--angle',Math.atan2(dy,dx)*180/Math.PI+'deg');
+  star.style.setProperty('--length',Math.min(240,Math.max(78,Math.min(vw,vh)*(.22+Math.random()*.2)))+'px');
+  star.style.setProperty('--thickness',(1.1+Math.random()*1.1)+'px');
+  star.style.setProperty('--head',(3.4+Math.random()*2.1)+'px');
+  star.style.setProperty('--delay',delay+'s');star.style.setProperty('--duration',speed+'s');
   layer.appendChild(star);
  }
- starWishTimer=setTimeout(clearWishMeteors,3400);
+ starWishTimer=setTimeout(clearWishMeteors,5200);
+}
+function stopWishPrayer(){
+ $('makeWishModal').classList.remove('is-praying');
+ $('makeWishAmbient').replaceChildren();
+}
+function startWishPrayer(){
+ const modal=$('makeWishModal'),layer=$('makeWishAmbient');
+ stopWishPrayer();modal.classList.remove('is-sent');modal.classList.add('is-praying');
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ for(let i=0;i<24;i++){
+  const star=document.createElement('span');star.className='make-wish-ambient-spark';
+  star.textContent=i%3===0?'✦':'·';
+  star.style.setProperty('--px',(3+Math.random()*94)+'%');
+  star.style.setProperty('--py',(5+Math.random()*90)+'%');
+  star.style.setProperty('--size',(i%3===0?9+Math.random()*8:10+Math.random()*11)+'px');
+  star.style.setProperty('--life',(3.5+Math.random()*4)+'s');
+  star.style.setProperty('--wait',(-Math.random()*6)+'s');
+  star.style.setProperty('--drift',(Math.random()*34-17)+'px');
+  layer.appendChild(star);
+ }
+}
+function clearWishFlight(){
+ clearTimeout(starWishLaunchTimer);clearTimeout(starWishRevealTimer);
+ starWishLaunchTimer=starWishRevealTimer=null;
+ const modal=$('makeWishModal');modal.classList.remove('is-flying','is-revealed');
+ modal.querySelector('.dialog').removeAttribute('inert');
+}
+function releaseWishSparkles(){
+ const layer=$('makeWishStars'),vw=Math.max(1,window.innerWidth),vh=Math.max(1,window.innerHeight);
+ for(let i=0;i<24;i++){
+  const star=document.createElement('span');star.className='make-wish-release';star.textContent=i%3===0?'✦':'·';
+  const angle=Math.PI+Math.random()*Math.PI,dist=Math.min(vw,vh)*(.16+Math.random()*.36);
+  star.style.setProperty('--rx',Math.cos(angle)*dist+'px');
+  star.style.setProperty('--ry',(Math.sin(angle)*dist-vh*.05)+'px');
+  star.style.setProperty('--size',(8+Math.random()*14)+'px');
+  star.style.setProperty('--life',(1.4+Math.random()*.8)+'s');
+  star.style.setProperty('--delay',(Math.random()*.42)+'s');layer.appendChild(star);
+ }
+}
+function revealWishMessage(){
+ const modal=$('makeWishModal');
+ if(!modal.classList.contains('show'))return;
+ modal.classList.remove('is-flying');modal.classList.add('is-sent','is-revealed');
+ modal.querySelector('.dialog').removeAttribute('inert');
+ $('makeWishTitle').textContent='Your wish is with the stars ✨';
+ $('makeWishCopy').textContent=STAR_WISH_LINES[Math.floor(Math.random()*STAR_WISH_LINES.length)];
+ $('makeWishNote').textContent='With love, C7Minutes ♡';
+ $('closeMakeWish').focus({preventScroll:true});
 }
 function openMakeWish(){
- clearWishMeteors();starWishSent=false;
+ clearWishFlight();clearWishMeteors();starWishSent=false;startWishPrayer();
  $('makeWishTitle').textContent='Make a Wish ♡';
  $('makeWishCopy').textContent='Close your eyes, take a deep breath, and make a little wish.';
  $('makeWishNote').textContent='Keep your wish in your heart. No need to write it down.';
@@ -972,14 +1063,21 @@ function openMakeWish(){
 }
 function sendMakeWish(){
  if(starWishSent)return;starWishSent=true;
+ const modal=$('makeWishModal');
+ stopWishPrayer();
  $('sendMakeWish').disabled=true;$('sendMakeWish').classList.add('hidden');
- $('makeWishTitle').textContent='Your wish is with the stars ✨';
- $('makeWishCopy').textContent=STAR_WISH_LINES[Math.floor(Math.random()*STAR_WISH_LINES.length)];
- $('makeWishNote').textContent='With love, C7Minutes ♡';
- launchWishMeteors();$('closeMakeWish').focus();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){revealWishMessage();return}
+ modal.focus({preventScroll:true});modal.querySelector('.dialog').setAttribute('inert','');
+ modal.classList.add('is-flying');
+ // Let the box and backdrop fade away before any meteor crosses the page.
+ starWishLaunchTimer=setTimeout(()=>{
+  if(!modal.classList.contains('show')||!modal.classList.contains('is-flying'))return;
+  launchWishMeteors();releaseWishSparkles();
+  starWishRevealTimer=setTimeout(revealWishMessage,5100);
+ },420);
 }
 function closeMakeWish(){
- clearWishMeteors();closeModal('makeWishModal');$('makeWishModal').setAttribute('aria-hidden','true');$('openMakeWish').focus();
+ clearWishFlight();clearWishMeteors();stopWishPrayer();$('makeWishModal').classList.remove('is-sent');closeModal('makeWishModal');$('makeWishModal').setAttribute('aria-hidden','true');$('openMakeWish').focus();
 }
 $('openMakeWish').addEventListener('click',openMakeWish);
 $('sendMakeWish').addEventListener('click',sendMakeWish);
