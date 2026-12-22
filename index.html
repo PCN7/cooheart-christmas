@@ -517,11 +517,26 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 .wish-download{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
 .wish-download[aria-disabled="true"]{pointer-events:none;opacity:.55}
 .wish-reopen{margin:0 auto 12px;display:block;text-align:center}
+/* Compact, equally sized-height actions in the ornament detail modal only. */
+#detailModal .dialog-actions{gap:7px;margin-top:14px}
+#detailModal .dialog-actions button{font-size:12px;line-height:1.25;font-weight:600;min-height:34px;padding:8px 13px;white-space:nowrap}
+#detailModal #detailWishCard{font-weight:750;box-shadow:0 3px 9px #614b3425}
+#detailModal .dialog-actions .lightbtn{min-width:64px}
+@media(max-width:600px){#detailModal .dialog-actions button{min-height:38px;padding:9px 12px}}
+
+.all-wish-cards{background:linear-gradient(135deg,#fff1bd,#e2b85c);border:1px solid #ffe2a0}
+.wish-gallery-card{display:flex;flex-direction:column;gap:9px;min-width:0;padding:9px;border:1px solid #ead6d4}
+.wish-gallery-card .gallery-open{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:0;min-width:0;flex:1}
+.wish-gallery-card .gallery-open strong{overflow-wrap:anywhere}
+.wish-gallery-card .gallery-open small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.45}
+.wish-gallery-card .gallery-download{width:100%;min-height:40px;font:800 11px system-ui,sans-serif;background:linear-gradient(135deg,#f5d58a,#dfb65e);color:#302449;border:0;border-radius:10px;padding:7px 4px;white-space:normal}
+.wish-gallery-card .gallery-download:hover,.wish-gallery-card .gallery-download:focus-visible{filter:brightness(1.05);outline:2px solid #b58a49;outline-offset:2px}
+@media(max-width:450px){#galleryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.wish-gallery-card{padding:7px}.all-wish-cards{flex-basis:100%;max-width:320px}}
 @media(max-width:600px){#wishCardModal{padding:10px}#wishCardModal .wish-dialog{padding:14px;max-height:95vh;max-height:95dvh}.wish-head h2{font-size:21px}.wish-stage{width:min(100%,320px)}.wish-actions .primary{width:100%}}
 @media(prefers-reduced-motion:reduce){.wish-gift,.wish-stage img{animation:none!important}}
 
 </style></head>
-<body>
+<body data-wish-card-version="4">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
 <div class="wrap" id="publicPage">
@@ -560,7 +575,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
      <div class="side-note">Made with love,<br>just for you.</div>
    </div>
  </section>
- <div class="tree-actions"><button class="primary" id="hangBtn">＋ Hang your love</button><button class="secondary" id="galleryBtn">View all ornaments</button></div>
+ <div class="tree-actions"><button class="primary" id="hangBtn">＋ Hang your love</button><button class="secondary" id="galleryBtn">View all ornaments</button><button class="primary all-wish-cards" id="allWishCardsBtn" type="button">🎁 Download Wish Cards</button></div>
  <button type="button" class="secondary wish-reopen hidden" id="wishCardReopen">🎁 View last wish card</button>
  <div class="scene-bottom"><span>✧</span><span>✿</span><span>❄</span><span>✦</span><span>❄</span><span>✿</span><span>✧</span></div>
 
@@ -593,7 +608,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 </div>
 
 <div class="modal" id="detailModal"><div class="dialog"><h2 id="detailName">A little memory ♡</h2><img id="detailImage" class="detail-image hidden" alt="ornament image"><p id="detailMessage"></p><p id="detailDate" class="filehint"></p><div class="dialog-actions" style="flex-wrap:wrap;align-items:center"><button type="button" class="primary" id="detailWishCard">🎁 Download Wish Card</button><button class="lightbtn" data-close="detailModal">Close</button></div></div></div>
-<div class="modal" id="galleryModal"><div class="dialog" style="width:min(100%,760px)"><h2>All little memories ♡</h2><p>ทุกภาพและข้อความที่แฟนคลับนำมาแขวนบนต้นไม้</p><div class="gallery-grid" id="galleryGrid"></div><div class="dialog-actions"><button class="darkbtn" data-close="galleryModal">Close</button></div></div></div>
+<div class="modal" id="galleryModal"><div class="dialog" style="width:min(100%,760px)"><h2>All little memories ♡</h2><p>ทุกคำอวยพรทั้งเก่าและใหม่สามารถดาวน์โหลดเป็นการ์ดได้ กดปุ่ม Download Card ใต้รายการที่ต้องการ</p><div class="gallery-grid" id="galleryGrid"></div><div class="dialog-actions"><button class="darkbtn" data-close="galleryModal">Close</button></div></div></div>
 <div class="modal" id="aboutModal"><div class="dialog"><h2 id="aboutTitle">Cooheart's Christmas Project ♡</h2><p>พื้นที่เล็ก ๆ ที่แฟนคลับทุกคนช่วยกันเติมความรัก รูปภาพ และความทรงจำลงบนต้นคริสต์มาสต้นเดียวกัน</p><p>โพสต์จะแสดงทันทีหลังส่ง โปรดส่งเฉพาะรูปและข้อความที่เหมาะสมและยินยอมให้เผยแพร่ต่อสาธารณะ</p><div class="dialog-actions"><button class="darkbtn" data-close="aboutModal">Close</button></div></div></div>
 
 <div class="modal" id="photoBoothModal" aria-hidden="true">
@@ -718,7 +733,7 @@ function renderOrnaments(){
  $('wishCount').textContent=ornaments.filter(o=>!!(o.message||'').trim()).length.toLocaleString();
 }
 function showDetail(o){wishDetail=o;$('detailName').textContent=o.nickname+' ♡';$('detailMessage').textContent=o.message||'';$('detailDate').textContent=new Date(o.created_at).toLocaleString('th-TH');const url=ornamentUrl(o.image_path);$('detailImage').classList.toggle('hidden',!url);if(url)$('detailImage').src=url;openModal('detailModal')}
-async function loadOrnaments(){let all=[],from=0,batch=500;while(true){const {data,error}=await db.from('ornaments').select('id,nickname,message,image_path,ornament_type,created_at').order('created_at',{ascending:false}).range(from,from+batch-1);if(error){console.error(error);toast('โหลดของแขวนไม่สำเร็จ: '+error.message);return}all=all.concat(data||[]);if(!data||data.length<batch)break;from+=batch}ornaments=all;renderOrnaments();updateScrapbookCount();if($('adminContent').classList.contains('hidden')===false)renderAdminList()}
+async function loadOrnaments(){let all=[],from=0,batch=500;while(true){const {data,error}=await db.from('ornaments').select('id,nickname,message,image_path,ornament_type,created_at').order('created_at',{ascending:false}).range(from,from+batch-1);if(error){console.error(error);toast('โหลดของแขวนไม่สำเร็จ: '+error.message);return}all=all.concat(data||[]);if(!data||data.length<batch)break;from+=batch}ornaments=all;renderOrnaments();if($('galleryModal').classList.contains('show'))renderGallery();updateScrapbookCount();if($('adminContent').classList.contains('hidden')===false)renderAdminList()}
 $('hangBtn').addEventListener('click',()=>openModal('uploadModal'));$('openAbout').addEventListener('click',()=>openModal('aboutModal'));
 $('photoInput').addEventListener('change',()=>{const f=$('photoInput').files[0];const p=$('photoPreview');if(!f){p.classList.add('hidden');return}if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024){toast('เลือก JPG, PNG หรือ WEBP ขนาดไม่เกิน 5 MB');$('photoInput').value='';p.classList.add('hidden');return}p.src=URL.createObjectURL(f);p.classList.remove('hidden')});
 /* One randomized frame per successful wish. All composition happens locally. */
@@ -728,7 +743,7 @@ const WISH_FRAMES=[
  {src:'./wish-red.png',name:'Happy New Year · Red',paper:'#fff5e6',ink:'#70243b',message:[165,760,645,322],sender:[305,1165,465,58]}
 ];
 const WISH_PHOTO=[124,237,836,478];
-let wishCurrent=null,wishDetail=null,wishRenderToken=0,wishBlobUrl=null,wishBusy=false;
+let wishCurrent=null,wishDetail=null,wishRenderToken=0,wishBlobUrl=null,wishBusy=false,wishReturnModal=null;
 const wishAssignedFrames=new Map();
 function wishFrameFor(key){
  if(!wishAssignedFrames.has(key))wishAssignedFrames.set(key,WISH_FRAMES[Math.floor(Math.random()*WISH_FRAMES.length)]);
@@ -875,7 +890,8 @@ async function wishRender(){
   if(token===wishRenderToken)wishBusy=false;
  }
 }
-function openWishCard({nickname,message,file=null,imagePath=null}){
+function openWishCard({nickname,message,file=null,imagePath=null,returnTo=null}){
+ wishReturnModal=returnTo;
  const key=JSON.stringify([nickname||'',message||'',imagePath||'']);
  if(wishCurrent&&wishCurrent.key===key&&(wishBlobUrl||wishBusy)){
   wishShowModal();return;
@@ -889,30 +905,55 @@ function openWishCard({nickname,message,file=null,imagePath=null}){
  // Rendering errors must not alter the already successful database submission.
  void wishRender();
 }
-$('detailWishCard').addEventListener('click',()=>{
- if(!wishDetail)return;
- const {nickname,message,image_path:imagePath}=wishDetail;
- closeModal('detailModal');
- openWishCard({nickname,message,imagePath});
-});
+function openWishFromRecord(o,returnTo){
+ if(!o)return;
+ closeModal(returnTo);
+ openWishCard({nickname:o.nickname,message:o.message,imagePath:o.image_path,returnTo});
+}
+$('detailWishCard').addEventListener('click',()=>openWishFromRecord(wishDetail,'detailModal'));
 $('wishCardRetry').addEventListener('click',wishRender);
 $('wishCardReopen').addEventListener('click',()=>{
  if(!wishCurrent)return;
+ wishReturnModal=null;
  wishShowModal();
  if(!wishBlobUrl&&!wishBusy)void wishRender();
 });
+function closeWishCard(){
+ closeModal('wishCardModal');wishModal.setAttribute('aria-hidden','true');
+ const destination=wishReturnModal;wishReturnModal=null;
+ if(destination)openModal(destination);
+}
 for(const btn of wishModal.querySelectorAll('[data-close="wishCardModal"]')){
- btn.addEventListener('click',()=>wishModal.setAttribute('aria-hidden','true'));
+ btn.addEventListener('click',closeWishCard);
 }
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&wishModal.classList.contains('show')){
-  closeModal('wishCardModal');wishModal.setAttribute('aria-hidden','true');
- }
+ if(e.key==='Escape'&&wishModal.classList.contains('show'))closeWishCard();
 });
 
 $('submitOrnament').addEventListener('click',async()=>{const nickname=$('nickname').value.trim(),message=$('message').value.trim(),file=$('photoInput').files[0],type=$('ornamentType').value;if(!nickname){toast('กรุณาใส่ชื่อเล่น');return}if(!message&&!file){toast('กรุณาใส่ข้อความหรือเลือกรูปอย่างน้อยหนึ่งอย่าง');return}if(nickname.length>30||message.length>300){toast('ชื่อหรือข้อความยาวเกินกำหนด');return}if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){toast('ไฟล์รูปไม่ถูกต้องหรือมีขนาดเกิน 5 MB');return}const btn=$('submitOrnament');btn.disabled=true;btn.textContent='กำลังแขวน...';$('uploadStatus').textContent='กำลังบันทึกข้อมูล';let path=null;try{if(file){path=`${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;const up=await db.storage.from(ORNAMENT_BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(up.error)throw up.error}
  const {error}=await db.from('ornaments').insert({nickname,message:message||'',image_path:path,ornament_type:file&&type==='photo'?'photo':type});if(error){if(path)await db.storage.from(ORNAMENT_BUCKET).remove([path]);throw error}closeModal('uploadModal');$('nickname').value='';$('message').value='';$('photoInput').value='';$('photoPreview').classList.add('hidden');$('uploadStatus').textContent='';toast('แขวนความรักบนต้นไม้เรียบร้อยแล้ว ♡');openWishCard({nickname,message,file,imagePath:path});try{await loadOrnaments()}catch(refreshError){console.warn('Wish saved; tree refresh failed',refreshError)}}catch(e){console.error(e);$('uploadStatus').textContent=e.message||'เกิดข้อผิดพลาด';toast('ส่งไม่สำเร็จ: '+(e.message||'โปรดลองอีกครั้ง'))}finally{btn.disabled=false;btn.textContent='Hang on the tree'}});
-$('galleryBtn').addEventListener('click',()=>{renderGallery();openModal('galleryModal')});function renderGallery(){const g=$('galleryGrid');g.innerHTML='';ornaments.forEach(o=>{const b=document.createElement('button');b.className='gallery-card';const url=ornamentUrl(o.image_path);if(url){const img=document.createElement('img');img.src=url;img.alt='';b.appendChild(img)}else{const d=document.createElement('div');d.className='g-symbol';d.textContent=icons[o.ornament_type]||'🎄';b.appendChild(d)}const strong=document.createElement('strong');strong.textContent=o.nickname;const small=document.createElement('small');small.textContent=o.message||'A little photo memory';b.append(strong,small);b.addEventListener('click',()=>{closeModal('galleryModal');showDetail(o)});g.appendChild(b)})}
+function openWishGallery(){renderGallery();openModal('galleryModal')}
+$('galleryBtn').addEventListener('click',openWishGallery);
+$('allWishCardsBtn').addEventListener('click',openWishGallery);
+function renderGallery(){
+ const g=$('galleryGrid');g.innerHTML='';
+ if(!ornaments.length){const empty=document.createElement('p');empty.textContent='ยังไม่มีคำอวยพร หรือกำลังโหลดข้อมูล กรุณารอสักครู่';g.appendChild(empty);return}
+ ornaments.forEach(o=>{
+  const card=document.createElement('article');card.className='gallery-card wish-gallery-card';
+  const detail=document.createElement('button');detail.type='button';detail.className='gallery-open';
+  const url=ornamentUrl(o.image_path);
+  if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';detail.appendChild(img)}
+  else{const d=document.createElement('div');d.className='g-symbol';d.textContent=icons[o.ornament_type]||'🎄';detail.appendChild(d)}
+  const strong=document.createElement('strong');strong.textContent=o.nickname;
+  const small=document.createElement('small');small.textContent=o.message||'A little photo memory';
+  detail.append(strong,small);
+  detail.addEventListener('click',()=>{closeModal('galleryModal');showDetail(o)});
+  const download=document.createElement('button');download.type='button';download.className='gallery-download';
+  download.textContent='🎁 Download Card';download.setAttribute('aria-label','Download Wish Card — '+(o.nickname||''));
+  download.addEventListener('click',()=>openWishFromRecord(o,'galleryModal'));
+  card.append(detail,download);g.appendChild(card);
+ });
+}
 async function openAdmin(){ $('adminPanel').classList.add('show');$('loginStatus').textContent='';$('adminPassword').value='';const {data:{session}}=await db.auth.getSession();if(session)await verifyAdmin(session.user)}
 $('openAdmin').addEventListener('click',openAdmin);$('closeAdmin').addEventListener('click',()=>{$('adminPanel').classList.remove('show')});
 async function verifyAdmin(user){const {data,error}=await db.from('project_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(error||!data){await db.auth.signOut();$('adminLogin').classList.remove('hidden');$('adminContent').classList.add('hidden');$('loginStatus').textContent='บัญชีนี้ยังไม่มีสิทธิ์แอดมิน';return false}$('adminLogin').classList.add('hidden');$('adminContent').classList.remove('hidden');$('adminWho').textContent='Signed in as '+(user.email||'admin');currentAdmin=user;fillSettingsForm();renderAdminList();return true}
