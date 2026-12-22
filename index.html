@@ -590,6 +590,9 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 /* Make a Wish — a private, little magical moment at the tree top. */
 .tree-wish-star{position:absolute;top:0;left:50%;transform:translateX(-50%);width:24%;height:14.5%;z-index:7;min-width:44px;min-height:44px;border:0;padding:0;background:transparent;border-radius:45%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .tree-wish-star:focus-visible{outline:2px solid #ffe9b4;outline-offset:3px}
+.tree-wish-hint{position:absolute;left:63%;top:3.4%;z-index:7;max-width:34%;width:146px;text-align:left;color:#ffedbb;font-size:clamp(9px,1.45vw,12px);font-weight:600;line-height:1.35;text-shadow:0 1px 4px #061023,0 0 8px #061023aa;pointer-events:none}
+@media(max-width:600px){.tree-wish-hint{top:2.8%;font-size:10px;max-width:34%;width:115px}}
+
 #makeWishModal{z-index:27}
 #makeWishModal .dialog{width:min(100%,390px);text-align:center;padding:24px 20px 20px;background:linear-gradient(145deg,#fff9ed,#f9ebdc);color:#745b63}
 .make-wish-symbol{font-size:48px;line-height:1.2;color:#d7aa50;text-shadow:0 0 25px #e9bd6d88;margin-bottom:8px}
@@ -604,7 +607,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 @keyframes makeWishMeteor{0%{opacity:0;transform:translate(0,0) rotate(145deg) scaleX(.3)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(-58vw,55vh) rotate(145deg) scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.make-wish-meteor{display:none}}
 </style></head>
-<body data-wish-card-version="18">
+<body data-wish-card-version="19">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div id="makeWishStars" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
@@ -636,7 +639,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
      <div class="side-flower">✿</div>
      <div class="side-note">A little sunshine<br>in our winter sky</div>
    </div>
-   <div class="tree-stage" id="treeStage"><div class="tree-art" id="treeArt"><img class="tree-photo" id="treePhoto" src="./cooheart-christmas-tree.png" alt="Cooheart Christmas tree"><div class="tree-shade"></div><div class="tree-twinkles" id="treeTwinkles" aria-hidden="true"></div><div class="ornaments" id="ornaments"></div></div><div class="tree-caption" id="treeCaption">Every ornament holds a little piece of love.</div><button type="button" id="openMakeWish" class="tree-wish-star" aria-label="Make a wish by tapping Cooheart" title="Make a Wish"></button></div>
+   <div class="tree-stage" id="treeStage"><div class="tree-art" id="treeArt"><img class="tree-photo" id="treePhoto" src="./cooheart-christmas-tree.png" alt="Cooheart Christmas tree"><div class="tree-shade"></div><div class="tree-twinkles" id="treeTwinkles" aria-hidden="true"></div><div class="ornaments" id="ornaments"></div></div><div class="tree-caption" id="treeCaption">Every ornament holds a little piece of love.</div><button type="button" id="openMakeWish" class="tree-wish-star" aria-label="Make a wish by tapping Cooheart" title="Make a Wish"></button><span class="tree-wish-hint" aria-hidden="true">← Tap Cooheart’s head to make a wish ♡</span></div>
    <div class="scene-side scene-right">
      <div class="stat-card"><span class="stat-icon">✧</span><strong id="count">0</strong><span>ORNAMENTS</span><i>little pieces of love</i></div>
      <div class="stat-card"><span class="stat-icon">♡</span><strong id="wishCount">0</strong><span>LITTLE WISHES</span><i>from Cooheart C7Minutes</i></div>
