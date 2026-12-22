@@ -554,8 +554,25 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 @keyframes wishSnowFall{0%{opacity:0;transform:translate(0,-10px)}12%{opacity:.95}85%{opacity:.85}100%{opacity:0;transform:translate(var(--drift),650px) rotate(160deg)}}
 @keyframes wishTwinkle{0%{opacity:0;transform:scale(.15) rotate(-25deg)}28%{opacity:1;transform:scale(1.2) rotate(15deg)}65%{opacity:.8}100%{opacity:0;transform:scale(.2) rotate(50deg)}}
 @media(prefers-reduced-motion:reduce){.wish-celebration{display:none}}
+/* Love Around the World — voluntary, self-reported country of each wish */
+.world-love{max-width:860px;margin:20px auto 24px;padding:22px clamp(14px,4vw,30px);border:1px solid #f7d98b55;border-radius:20px;background:linear-gradient(145deg,#142c4d66,#17203977);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff1cc;text-align:center;box-shadow:0 8px 25px #0002}
+.world-love h2{font:italic clamp(23px,4vw,32px) Georgia,serif;margin:6px 0;color:#fff0bd;text-shadow:0 2px 5px #0007}
+.world-globe{font-size:30px;line-height:1.25;filter:drop-shadow(0 0 10px #f7d98b66)}
+.world-sub{font-size:12px;color:#fff1d2;margin:7px 0 16px;text-shadow:0 1px 4px #000b}
+.world-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:500px;margin:auto}
+.world-stat{padding:10px 6px;border-radius:12px;background:#0b193b33;border:1px solid #fff2d335}
+.world-stat strong{display:block;font:28px Georgia,serif;color:#ffedae;font-variant-numeric:tabular-nums}
+.world-stat span{font-size:10px;font-weight:750;letter-spacing:.08em;color:#fff1d2}
+.world-country-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;max-height:238px;overflow:auto;margin:14px 0 0;text-align:left;overscroll-behavior:contain}
+.world-country{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0b193b44;border:1px solid #ffffff25;border-radius:10px;padding:9px 10px;font-size:12px}
+.world-country span:first-child{min-width:0;overflow-wrap:anywhere}.world-country b{color:#ffdf8e;white-space:nowrap}
+.world-empty,.world-coverage{font-size:11px;line-height:1.5;color:#fff0d2;margin:12px 0 0;text-shadow:0 1px 3px #000a}
+.world-coverage{opacity:.9}
+#countryCode:disabled{opacity:.65}
+#countryHint{margin-top:5px;line-height:1.5}
+@media(max-width:600px){.world-love{margin:16px auto 20px;padding:16px 12px}.world-country-list{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}.world-country{padding:8px;font-size:11px}.world-stat strong{font-size:24px}}
 </style></head>
-<body data-wish-card-version="12">
+<body data-wish-card-version="13">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
 <div class="wrap" id="publicPage">
@@ -599,12 +616,22 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
  <div class="scene-bottom"><span>✧</span><span>✿</span><span>❄</span><span>✦</span><span>❄</span><span>✿</span><span>✧</span></div>
 
  
+ <section class="world-love" aria-labelledby="worldLoveTitle">
+  <div class="world-globe" aria-hidden="true">🌍</div>
+  <div class="eyebrow">✦ LOVE KNOWS NO BORDERS ✦</div>
+  <h2 id="worldLoveTitle">Love Around the World</h2>
+  <p class="world-sub">Different places, different languages, one love for Cooheart.</p>
+  <div class="world-stats"><div class="world-stat"><strong id="worldCountryCount">—</strong><span>COUNTRIES / REGIONS</span></div><div class="world-stat"><strong id="worldWishCount">—</strong><span>LITTLE WISHES</span></div></div>
+  <div id="worldCountryList" class="world-country-list" aria-label="Wishes by country or region"></div>
+  <p id="worldEmpty" class="world-empty" role="status">Loading little wishes...</p>
+  <p id="worldCoverage" class="world-coverage"></p>
+ </section>
  <div class="photo-booth-bottom">
   <button class="photo-booth-open" id="openPhotoBooth" type="button" onclick="(function(){var m=document.getElementById('photoBoothModal');if(m){m.classList.add('show');m.style.display='flex';m.setAttribute('aria-hidden','false');}})()">PHOTO BOOTH <span aria-hidden="true">↗</span></button>
  </div>
  <footer class="footer"><span id="footerText">A little Christmas world made with love for Cooheart</span><br>Made with love by C7Minutes · Please share kindness ♡</footer>
 </div>
-<div class="modal" id="uploadModal"><div class="dialog"><h2>Hang your love ♡</h2><p>เพิ่มรูปภาพหรือฝากข้อความ แล้วนำไปแขวนบนต้นคริสต์มาสของพวกเรา ♡ หลังส่งสำเร็จจะได้รับการ์ดสุ่มสำหรับดาวน์โหลด</p><div class="field"><label>ชื่อเล่น / Username *</label><input id="nickname" maxlength="30" placeholder="Your name"></div><div class="field"><label>ข้อความ (ใส่ข้อความหรือรูปอย่างน้อยหนึ่งอย่าง) *</label><textarea id="message" maxlength="300" placeholder="Write a little wish..."></textarea></div><div class="field"><label>รูปภาพ (ไม่บังคับ)</label><input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp"><div class="filehint">JPG, PNG หรือ WEBP · ไม่เกิน 5 MB · รูปที่ส่งจะเปิดให้ผู้เข้าชมเว็บไซต์เห็น</div><img id="photoPreview" class="preview hidden" alt="preview"></div><div class="field"><label>รูปแบบของแขวน</label><select id="ornamentType"><option value="photo">ลูกบอลรูปภาพ / Polaroid</option><option value="message">การ์ดข้อความ</option><option value="heart">หัวใจ</option><option value="star">ดาว</option><option value="gift">ของขวัญ</option></select></div><div class="status" id="uploadStatus"></div><div class="dialog-actions"><button class="lightbtn" data-close="uploadModal">ยกเลิก</button><button class="darkbtn" id="submitOrnament">Hang on the tree</button></div></div></div>
+<div class="modal" id="uploadModal"><div class="dialog"><h2>Hang your love ♡</h2><p>เพิ่มรูปภาพหรือฝากข้อความ แล้วนำไปแขวนบนต้นคริสต์มาสของพวกเรา ♡ หลังส่งสำเร็จจะได้รับการ์ดสุ่มสำหรับดาวน์โหลด</p><div class="field"><label>ชื่อเล่น / Username *</label><input id="nickname" maxlength="30" placeholder="Your name"></div><div class="field"><label for="countryCode">ประเทศ / Country or region (ไม่บังคับ)</label><select id="countryCode" disabled><option value="">Prefer not to say / ไม่ระบุ</option></select><div id="countryHint" class="filehint">ไม่ต้องระบุตำแหน่งจริง · แสดงประเทศที่เลือกต่อสาธารณะ</div></div><div class="field"><label>ข้อความ (ใส่ข้อความหรือรูปอย่างน้อยหนึ่งอย่าง) *</label><textarea id="message" maxlength="300" placeholder="Write a little wish..."></textarea></div><div class="field"><label>รูปภาพ (ไม่บังคับ)</label><input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp"><div class="filehint">JPG, PNG หรือ WEBP · ไม่เกิน 5 MB · รูปที่ส่งจะเปิดให้ผู้เข้าชมเว็บไซต์เห็น</div><img id="photoPreview" class="preview hidden" alt="preview"></div><div class="field"><label>รูปแบบของแขวน</label><select id="ornamentType"><option value="photo">ลูกบอลรูปภาพ / Polaroid</option><option value="message">การ์ดข้อความ</option><option value="heart">หัวใจ</option><option value="star">ดาว</option><option value="gift">ของขวัญ</option></select></div><div class="status" id="uploadStatus"></div><div class="dialog-actions"><button class="lightbtn" data-close="uploadModal">ยกเลิก</button><button class="darkbtn" id="submitOrnament">Hang on the tree</button></div></div></div>
 <div class="modal" id="wishCardModal" aria-hidden="true">
  <div class="dialog wish-dialog" role="dialog" aria-modal="true" aria-labelledby="wishCardTitle">
   <div class="wish-head">
@@ -688,6 +715,50 @@ const {createClient}=supabase;
 const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
 let ornaments=[],settings=null,currentAdmin=null,pollTimer=null;
+const COUNTRY_NAMES={"AW":"Aruba","AF":"Afghanistan","AO":"Angola","AI":"Anguilla","AX":"Åland Islands","AL":"Albania","AD":"Andorra","AE":"United Arab Emirates","AR":"Argentina","AM":"Armenia","AS":"American Samoa","AQ":"Antarctica","TF":"French Southern Territories","AG":"Antigua and Barbuda","AU":"Australia","AT":"Austria","AZ":"Azerbaijan","BI":"Burundi","BE":"Belgium","BJ":"Benin","BQ":"Bonaire, Sint Eustatius and Saba","BF":"Burkina Faso","BD":"Bangladesh","BG":"Bulgaria","BH":"Bahrain","BS":"Bahamas","BA":"Bosnia and Herzegovina","BL":"Saint Barthélemy","BY":"Belarus","BZ":"Belize","BM":"Bermuda","BO":"Bolivia","BR":"Brazil","BB":"Barbados","BN":"Brunei Darussalam","BT":"Bhutan","BV":"Bouvet Island","BW":"Botswana","CF":"Central African Republic","CA":"Canada","CC":"Cocos (Keeling) Islands","CH":"Switzerland","CL":"Chile","CN":"China","CI":"Côte d'Ivoire","CM":"Cameroon","CD":"Congo, The Democratic Republic of the","CG":"Congo","CK":"Cook Islands","CO":"Colombia","KM":"Comoros","CV":"Cabo Verde","CR":"Costa Rica","CU":"Cuba","CW":"Curaçao","CX":"Christmas Island","KY":"Cayman Islands","CY":"Cyprus","CZ":"Czechia","DE":"Germany","DJ":"Djibouti","DM":"Dominica","DK":"Denmark","DO":"Dominican Republic","DZ":"Algeria","EC":"Ecuador","EG":"Egypt","ER":"Eritrea","EH":"Western Sahara","ES":"Spain","EE":"Estonia","ET":"Ethiopia","FI":"Finland","FJ":"Fiji","FK":"Falkland Islands (Malvinas)","FR":"France","FO":"Faroe Islands","FM":"Micronesia, Federated States of","GA":"Gabon","GB":"United Kingdom","GE":"Georgia","GG":"Guernsey","GH":"Ghana","GI":"Gibraltar","GN":"Guinea","GP":"Guadeloupe","GM":"Gambia","GW":"Guinea-Bissau","GQ":"Equatorial Guinea","GR":"Greece","GD":"Grenada","GL":"Greenland","GT":"Guatemala","GF":"French Guiana","GU":"Guam","GY":"Guyana","HK":"Hong Kong","HM":"Heard Island and McDonald Islands","HN":"Honduras","HR":"Croatia","HT":"Haiti","HU":"Hungary","ID":"Indonesia","IM":"Isle of Man","IN":"India","IO":"British Indian Ocean Territory","IE":"Ireland","IR":"Iran","IQ":"Iraq","IS":"Iceland","IL":"Israel","IT":"Italy","JM":"Jamaica","JE":"Jersey","JO":"Jordan","JP":"Japan","KZ":"Kazakhstan","KE":"Kenya","KG":"Kyrgyzstan","KH":"Cambodia","KI":"Kiribati","KN":"Saint Kitts and Nevis","KR":"South Korea","KW":"Kuwait","LA":"Laos","LB":"Lebanon","LR":"Liberia","LY":"Libya","LC":"Saint Lucia","LI":"Liechtenstein","LK":"Sri Lanka","LS":"Lesotho","LT":"Lithuania","LU":"Luxembourg","LV":"Latvia","MO":"Macao","MF":"Saint Martin (French part)","MA":"Morocco","MC":"Monaco","MD":"Moldova","MG":"Madagascar","MV":"Maldives","MX":"Mexico","MH":"Marshall Islands","MK":"North Macedonia","ML":"Mali","MT":"Malta","MM":"Myanmar","ME":"Montenegro","MN":"Mongolia","MP":"Northern Mariana Islands","MZ":"Mozambique","MR":"Mauritania","MS":"Montserrat","MQ":"Martinique","MU":"Mauritius","MW":"Malawi","MY":"Malaysia","YT":"Mayotte","NA":"Namibia","NC":"New Caledonia","NE":"Niger","NF":"Norfolk Island","NG":"Nigeria","NI":"Nicaragua","NU":"Niue","NL":"Netherlands","NO":"Norway","NP":"Nepal","NR":"Nauru","NZ":"New Zealand","OM":"Oman","PK":"Pakistan","PA":"Panama","PN":"Pitcairn","PE":"Peru","PH":"Philippines","PW":"Palau","PG":"Papua New Guinea","PL":"Poland","PR":"Puerto Rico","KP":"North Korea","PT":"Portugal","PY":"Paraguay","PS":"Palestine, State of","PF":"French Polynesia","QA":"Qatar","RE":"Réunion","RO":"Romania","RU":"Russian Federation","RW":"Rwanda","SA":"Saudi Arabia","SD":"Sudan","SN":"Senegal","SG":"Singapore","GS":"South Georgia and the South Sandwich Islands","SH":"Saint Helena, Ascension and Tristan da Cunha","SJ":"Svalbard and Jan Mayen","SB":"Solomon Islands","SL":"Sierra Leone","SV":"El Salvador","SM":"San Marino","SO":"Somalia","PM":"Saint Pierre and Miquelon","RS":"Serbia","SS":"South Sudan","ST":"Sao Tome and Principe","SR":"Suriname","SK":"Slovakia","SI":"Slovenia","SE":"Sweden","SZ":"Eswatini","SX":"Sint Maarten (Dutch part)","SC":"Seychelles","SY":"Syria","TC":"Turks and Caicos Islands","TD":"Chad","TG":"Togo","TH":"Thailand","TJ":"Tajikistan","TK":"Tokelau","TM":"Turkmenistan","TL":"Timor-Leste","TO":"Tonga","TT":"Trinidad and Tobago","TN":"Tunisia","TR":"Türkiye","TV":"Tuvalu","TW":"Taiwan","TZ":"Tanzania","UG":"Uganda","UA":"Ukraine","UM":"United States Minor Outlying Islands","UY":"Uruguay","US":"United States","UZ":"Uzbekistan","VA":"Holy See (Vatican City State)","VC":"Saint Vincent and the Grenadines","VE":"Venezuela","VG":"Virgin Islands, British","VI":"Virgin Islands, U.S.","VN":"Vietnam","VU":"Vanuatu","WF":"Wallis and Futuna","WS":"Samoa","YE":"Yemen","ZA":"South Africa","ZM":"Zambia","ZW":"Zimbabwe"};
+let countrySchemaReady=false;
+let countryDisplayNames=null;
+try{countryDisplayNames=new Intl.DisplayNames(['en'],{type:'region'})}catch(_){}
+function validCountry(value){const code=String(value??'').trim().toUpperCase();return Object.prototype.hasOwnProperty.call(COUNTRY_NAMES,code)?code:''}
+function countryName(value){const code=validCountry(value);if(!code)return '';return countryDisplayNames?.of(code)||COUNTRY_NAMES[code]}
+function countryFlag(value){const code=validCountry(value);return code?String.fromCodePoint(...Array.from(code,c=>127397+c.charCodeAt(0))):''}
+function countryLabel(value){const code=validCountry(value);return code?countryFlag(code)+' '+countryName(code):''}
+function countrySenderName(nickname,value){const code=validCountry(value);return code?countryFlag(code)+' '+String(nickname??''):String(nickname??'')}
+function populateCountries(){
+ const select=$('countryCode');
+ const codes=Object.keys(COUNTRY_NAMES).sort((a,b)=>countryName(a).localeCompare(countryName(b),'en'));
+ for(const code of codes){const option=document.createElement('option');option.value=code;option.textContent=countryLabel(code);select.appendChild(option)}
+}
+function setCountrySchema(ready){
+ countrySchemaReady=ready;$('countryCode').disabled=!ready;
+ $('countryHint').textContent=ready?'ไม่ต้องระบุตำแหน่งจริง · แสดงประเทศที่เลือกต่อสาธารณะ':'ยังไม่เปิดใช้งานระบบประเทศ · สามารถส่งคำอวยพรได้ตามปกติ';
+ if(!ready)$('countryCode').value='';
+}
+function countrySchemaMissing(error){
+ const msg=String(error?.message||'')+' '+String(error?.details||'');
+ return /country_code/i.test(msg)&&(/42703|PGRST204/.test(String(error?.code))||/column|schema cache/i.test(msg));
+}
+function worldCountryStats(rows){
+ const counts=new Map();let identified=0;
+ for(const row of rows){const code=validCountry(row.country_code);if(!code)continue;identified++;counts.set(code,(counts.get(code)||0)+1)}
+ return {total:rows.length,identified,entries:[...counts.entries()].sort((a,b)=>b[1]-a[1]||countryName(a[0]).localeCompare(countryName(b[0]),'en'))};
+}
+function renderWorldLove(){
+ const {total,identified,entries}=worldCountryStats(ornaments);
+ $('worldCountryCount').textContent=String(entries.length).padStart(2,'0');
+ $('worldWishCount').textContent=total.toLocaleString('en-US');
+ const list=$('worldCountryList');list.replaceChildren();
+ for(const [code,n] of entries){
+  const row=document.createElement('div');row.className='world-country';
+  const name=document.createElement('span');name.textContent=countryLabel(code);
+  const count=document.createElement('b');count.textContent=n.toLocaleString('en-US')+' ♡';
+  row.append(name,count);list.appendChild(row);
+ }
+ $('worldEmpty').classList.toggle('hidden',entries.length>0);
+ $('worldEmpty').textContent=countrySchemaReady?'Be the first to share where your love comes from! ♡':'Country sharing is not available yet.';
+ $('worldCoverage').textContent=identified.toLocaleString('en-US')+' of '+total.toLocaleString('en-US')+' wishes shared a country or region.';
+}
+populateCountries();
 const icons={message:'♡',heart:'♥',star:'✦',gift:'🎁',photo:'✧'};
 function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',2600)}
 function openModal(id){$(id).classList.add('show')}function closeModal(id){$(id).classList.remove('show')}
@@ -735,7 +806,7 @@ function renderOrnaments(){
   b.style.setProperty('--swing',(3.8+(i%7)*.43)+'s');
   b.style.setProperty('--tilt',(((i*17)%9)-4)+'deg');
   if(sizeScale<1)b.style.scale=String(sizeScale);
-  b.title=`${o.nickname}: ${o.message||''}`;
+  b.title=`${countrySenderName(o.nickname,o.country_code)}: ${o.message||''}`;
   const face=document.createElement('span');face.className='ornament-face';
   const url=ornamentUrl(o.image_path);
   if(url){
@@ -755,8 +826,23 @@ function renderOrnaments(){
  $('count').textContent=ornaments.length.toLocaleString();
  $('wishCount').textContent=ornaments.filter(o=>!!(o.message||'').trim()).length.toLocaleString();
 }
-function showDetail(o){wishDetail=o;$('detailName').textContent=o.nickname+' ♡';$('detailMessage').textContent=o.message||'';$('detailDate').textContent=new Date(o.created_at).toLocaleString('th-TH');const url=ornamentUrl(o.image_path);$('detailImage').classList.toggle('hidden',!url);if(url)$('detailImage').src=url;openModal('detailModal')}
-async function loadOrnaments(){let all=[],from=0,batch=500;while(true){const {data,error}=await db.from('ornaments').select('id,nickname,message,image_path,ornament_type,created_at').order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+batch-1);if(error){console.error(error);toast('โหลดของแขวนไม่สำเร็จ: '+error.message);return}all=all.concat(data||[]);if(!data||data.length<batch)break;from+=batch}ornaments=all;renderOrnaments();if($('galleryModal').classList.contains('show'))renderGallery();updateScrapbookCount();if($('adminContent').classList.contains('hidden')===false)renderAdminList()}
+function showDetail(o){wishDetail=o;$('detailName').textContent=countrySenderName(o.nickname,o.country_code)+' ♡';$('detailMessage').textContent=o.message||'';$('detailDate').textContent=new Date(o.created_at).toLocaleString('th-TH');const url=ornamentUrl(o.image_path);$('detailImage').classList.toggle('hidden',!url);if(url)$('detailImage').src=url;openModal('detailModal')}
+async function loadOrnaments(){
+ const base='id,nickname,message,image_path,ornament_type,created_at';
+ async function readAll(includeCountry){
+  let all=[],from=0,batch=500;
+  while(true){
+   const {data,error}=await db.from('ornaments').select(base+(includeCountry?',country_code':'')).order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+batch-1);
+   if(error)return {error};
+   all=all.concat(data||[]);if(!data||data.length<batch)return {data:all};from+=batch;
+  }
+ }
+ let result=await readAll(true),hasCountry=true;
+ if(result.error&&countrySchemaMissing(result.error)){hasCountry=false;result=await readAll(false)}
+ if(result.error){console.error(result.error);toast('โหลดของแขวนไม่สำเร็จ: '+result.error.message);return}
+ setCountrySchema(hasCountry);ornaments=result.data;renderOrnaments();renderWorldLove();
+ if($('galleryModal').classList.contains('show'))renderGallery();updateScrapbookCount();if($('adminContent').classList.contains('hidden')===false)renderAdminList();
+}
 $('hangBtn').addEventListener('click',()=>openModal('uploadModal'));$('openAbout').addEventListener('click',()=>openModal('aboutModal'));
 $('photoInput').addEventListener('change',()=>{const f=$('photoInput').files[0];const p=$('photoPreview');if(!f){p.classList.add('hidden');return}if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024){toast('เลือก JPG, PNG หรือ WEBP ขนาดไม่เกิน 5 MB');$('photoInput').value='';p.classList.add('hidden');return}p.src=URL.createObjectURL(f);p.classList.remove('hidden')});
 /* One randomized frame per successful wish. All composition happens locally. */
@@ -1029,8 +1115,8 @@ async function wishRender(){
   wishDrawPhoto(ctx,photo,frame);
   wishDrawText(ctx,current.message||'A little photo memory ♡',frame.message,{max:42,min:14,color:frame.ink});
   const [nx,ny,nw,nh]=frame.sender;
-  wishDrawText(ctx,current.nickname,[nx,ny,nw,nh-20],{max:33,min:12,color:frame.ink,weight:700});
-  wishDrawText(ctx,'Christmas Keepsake No. '+current.serial,[nx,ny+nh-20,nw,20],{max:15,min:9,color:frame.ink,weight:500});
+  wishDrawText(ctx,countrySenderName(current.nickname,current.countryCode),[nx,ny,nw,nh-20],{max:33,min:12,color:frame.ink,weight:700});
+  wishDrawText(ctx,'Christmas Keepsake No. '+current.serial+(current.countryCode?' · '+current.countryCode:''),[nx,ny+nh-20,nw,20],{max:15,min:9,color:frame.ink,weight:500});
   // The transparent mask goes last: foreground Cooheart, snowmen and lettering stay on top.
   ctx.drawImage(overlay,0,0,1080,1350);
   const blob=await wishCanvasBlob(canvas);
@@ -1059,18 +1145,19 @@ async function wishRender(){
   if(token===wishRenderToken)wishBusy=false;
  }
 }
-function openWishCard({id=null,nickname,message,file=null,imagePath=null,returnTo=null,healing=null}){
+function openWishCard({id=null,nickname,message,file=null,imagePath=null,returnTo=null,healing=null,countryCode=''}){
+ countryCode=validCountry(countryCode);
  wishReturnModal=returnTo;
  const key=wishRecordKey(id,nickname,message,imagePath);
  const serial=wishKeepsakeNumber(id);
- if(wishCurrent&&wishCurrent.key===key&&((wishBlobUrl&&wishCurrent.serial===serial)||wishBusy)){
+ if(wishCurrent&&wishCurrent.key===key&&wishCurrent.countryCode===countryCode&&((wishBlobUrl&&wishCurrent.serial===serial)||wishBusy)){
   wishShowModal();if(wishBlobUrl)wishSparkles();return;
  }
  ++wishRenderToken;wishBusy=false;
  if(wishBlobUrl){URL.revokeObjectURL(wishBlobUrl);wishBlobUrl=null}
  wishPngBlob=null;
  wishPreview.removeAttribute('src');wishDownload.removeAttribute('href');
- wishCurrent={id,nickname,message,file,imagePath,key,serial,healing,frame:wishFrameFor(key)};
+ wishCurrent={id,nickname,message,file,imagePath,key,serial,healing,countryCode,frame:wishFrameFor(key)};
  $('wishCardReopen').classList.remove('hidden');
  wishShowModal();
  // Rendering errors must not alter the already successful database submission.
@@ -1079,7 +1166,7 @@ function openWishCard({id=null,nickname,message,file=null,imagePath=null,returnT
 function openWishFromRecord(o,returnTo){
  if(!o)return;
  closeModal(returnTo);
- openWishCard({id:o.id,nickname:o.nickname,message:o.message,imagePath:o.image_path,returnTo});
+ openWishCard({id:o.id,nickname:o.nickname,message:o.message,imagePath:o.image_path,returnTo,countryCode:o.country_code});
 }
 $('detailWishCard').addEventListener('click',()=>openWishFromRecord(wishDetail,'detailModal'));
 $('wishCardRetry').addEventListener('click',wishRender);
@@ -1103,8 +1190,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&wishModal.classList.contains('show'))closeWishCard();
 });
 
-$('submitOrnament').addEventListener('click',async()=>{const nickname=$('nickname').value.trim(),message=$('message').value.trim(),file=$('photoInput').files[0],type=$('ornamentType').value;if(!nickname){toast('กรุณาใส่ชื่อเล่น');return}if(!message&&!file){toast('กรุณาใส่ข้อความหรือเลือกรูปอย่างน้อยหนึ่งอย่าง');return}if(nickname.length>30||message.length>300){toast('ชื่อหรือข้อความยาวเกินกำหนด');return}if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){toast('ไฟล์รูปไม่ถูกต้องหรือมีขนาดเกิน 5 MB');return}const btn=$('submitOrnament');btn.disabled=true;btn.textContent='กำลังแขวน...';$('uploadStatus').textContent='กำลังบันทึกข้อมูล';let path=null;try{if(file){path=`${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;const up=await db.storage.from(ORNAMENT_BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(up.error)throw up.error}
- const {data:saved,error}=await db.from('ornaments').insert({nickname,message:message||'',image_path:path,ornament_type:file&&type==='photo'?'photo':type}).select('id').single();if(error){if(path)await db.storage.from(ORNAMENT_BUCKET).remove([path]);throw error}closeModal('uploadModal');$('nickname').value='';$('message').value='';$('photoInput').value='';$('photoPreview').classList.add('hidden');$('uploadStatus').textContent='';const healing=wishHealingLine();toast(healing);openWishCard({id:saved?.id,nickname,message,file,imagePath:path,healing})}catch(e){console.error(e);$('uploadStatus').textContent=e.message||'เกิดข้อผิดพลาด';toast('ส่งไม่สำเร็จ: '+(e.message||'โปรดลองอีกครั้ง'))}finally{btn.disabled=false;btn.textContent='Hang on the tree'}});
+$('submitOrnament').addEventListener('click',async()=>{const nickname=$('nickname').value.trim(),message=$('message').value.trim(),file=$('photoInput').files[0],type=$('ornamentType').value,countryCode=countrySchemaReady?validCountry($('countryCode').value):'';if(!nickname){toast('กรุณาใส่ชื่อเล่น');return}if(!message&&!file){toast('กรุณาใส่ข้อความหรือเลือกรูปอย่างน้อยหนึ่งอย่าง');return}if(nickname.length>30||message.length>300){toast('ชื่อหรือข้อความยาวเกินกำหนด');return}if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){toast('ไฟล์รูปไม่ถูกต้องหรือมีขนาดเกิน 5 MB');return}const btn=$('submitOrnament');btn.disabled=true;btn.textContent='กำลังแขวน...';$('uploadStatus').textContent='กำลังบันทึกข้อมูล';let path=null;try{if(file){path=`${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;const up=await db.storage.from(ORNAMENT_BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(up.error)throw up.error}
+ const payload={nickname,message:message||'',image_path:path,ornament_type:file&&type==='photo'?'photo':type};if(countrySchemaReady)payload.country_code=countryCode||null;const {data:saved,error}=await db.from('ornaments').insert(payload).select('id').single();if(error){if(path)await db.storage.from(ORNAMENT_BUCKET).remove([path]);throw error}closeModal('uploadModal');$('nickname').value='';$('message').value='';$('countryCode').value='';$('photoInput').value='';$('photoPreview').classList.add('hidden');$('uploadStatus').textContent='';const healing=wishHealingLine();toast(healing);openWishCard({id:saved?.id,nickname,message,file,imagePath:path,healing,countryCode})}catch(e){console.error(e);$('uploadStatus').textContent=e.message||'เกิดข้อผิดพลาด';toast('ส่งไม่สำเร็จ: '+(e.message||'โปรดลองอีกครั้ง'))}finally{btn.disabled=false;btn.textContent='Hang on the tree'}});
 function openWishGallery(){renderGallery();openModal('galleryModal')}
 $('galleryBtn').addEventListener('click',openWishGallery);
 $('allWishCardsBtn').addEventListener('click',openWishGallery);
@@ -1122,7 +1209,7 @@ function renderGallery(){
   const url=ornamentUrl(o.image_path);
   if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';detail.appendChild(img)}
   else{const d=document.createElement('div');d.className='g-symbol';d.textContent=icons[o.ornament_type]||'🎄';detail.appendChild(d)}
-  const strong=document.createElement('strong');strong.textContent=o.nickname;
+  const strong=document.createElement('strong');strong.textContent=countrySenderName(o.nickname,o.country_code);
   const small=document.createElement('small');small.textContent=o.message||'A little photo memory';
   detail.append(strong,small);
   detail.addEventListener('click',()=>{closeModal('galleryModal');showDetail(o)});
