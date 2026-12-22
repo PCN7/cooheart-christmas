@@ -538,7 +538,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 @media(prefers-reduced-motion:reduce){.wish-gift,.wish-stage img{animation:none!important}}
 
 </style></head>
-<body data-wish-card-version="7">
+<body data-wish-card-version="8">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
 <div class="wrap" id="publicPage">
@@ -876,11 +876,29 @@ function wishDrawPhoto(ctx,img,frame){
  const [x,y,w,h]=WISH_PHOTO;
  ctx.fillStyle=frame.paper;ctx.fillRect(x,y,w,h);
  if(img){
-  // Cover the entire photo aperture without stretching; crop symmetrically.
-  const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
-  const sw=w/scale,sh=h/scale;
-  const sx=Math.max(0,(img.naturalWidth-sw)/2),sy=Math.max(0,(img.naturalHeight-sh)/2);
-  ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
+  const iw=img.naturalWidth,ih=img.naturalHeight;
+  // Use a soft, photo-colored backdrop rather than blank paper. Only the
+  // backdrop is cropped; the foreground retains the entire uploaded photo.
+  const cover=Math.max(w/iw,h/ih),sw=w/cover,sh=h/cover;
+  const sx=Math.max(0,(iw-sw)/2),sy=Math.max(0,(ih-sh)/2);
+  const fit=Math.min(w/iw,h/ih),fw=iw*fit,fh=ih*fit;
+  ctx.save();
+  ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  if(w-fw>.5||h-fh>.5){
+   // A tiny resampled image creates a softly blurred background in browsers
+   // that do not implement CanvasRenderingContext2D.filter (including Safari).
+   const tiny=document.createElement('canvas');
+   tiny.width=18;tiny.height=Math.max(1,Math.round(tiny.width*h/w));
+   const tc=tiny.getContext('2d');
+   tc.fillStyle=frame.paper;tc.fillRect(0,0,tiny.width,tiny.height);
+   tc.imageSmoothingEnabled=true;tc.imageSmoothingQuality='high';
+   tc.drawImage(img,sx,sy,sw,sh,0,0,tiny.width,tiny.height);
+   ctx.drawImage(tiny,x,y,w,h);
+   ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(x,y,w,h);
+  }
+  ctx.drawImage(img,x+(w-fw)/2,y+(h-fh)/2,fw,fh);
+  ctx.restore();
  }else{
   // The existing form allows text-only wishes. Use a neutral keepsake illustration.
   const cx=x+w/2,cy=y+h/2-26;
