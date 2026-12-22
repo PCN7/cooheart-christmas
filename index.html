@@ -536,7 +536,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 @media(prefers-reduced-motion:reduce){.wish-gift,.wish-stage img{animation:none!important}}
 
 </style></head>
-<body data-wish-card-version="4">
+<body data-wish-card-version="5">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
 <div class="wrap" id="publicPage">
@@ -738,9 +738,9 @@ $('hangBtn').addEventListener('click',()=>openModal('uploadModal'));$('openAbout
 $('photoInput').addEventListener('change',()=>{const f=$('photoInput').files[0];const p=$('photoPreview');if(!f){p.classList.add('hidden');return}if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024){toast('เลือก JPG, PNG หรือ WEBP ขนาดไม่เกิน 5 MB');$('photoInput').value='';p.classList.add('hidden');return}p.src=URL.createObjectURL(f);p.classList.remove('hidden')});
 /* One randomized frame per successful wish. All composition happens locally. */
 const WISH_FRAMES=[
- {src:'./wish-green.png',name:'Merry Christmas · Green',paper:'#fff9ec',ink:'#30483b',message:[315,760,610,322],sender:[365,1173,500,58]},
- {src:'./wish-white.png',name:'Merry Christmas · White',paper:'#fffaf0',ink:'#533c37',message:[235,760,535,322],sender:[280,1173,480,58]},
- {src:'./wish-red.png',name:'Happy New Year · Red',paper:'#fff5e6',ink:'#70243b',message:[165,760,645,322],sender:[305,1165,465,58]}
+ {src:'./wish-green.png',name:'Merry Christmas · Green',paper:'#fff9ec',ink:'#30483b',message:[289,760,516,322],sender:[359,1173,360,58]},
+ {src:'./wish-white.png',name:'Merry Christmas · White',paper:'#fffaf0',ink:'#533c37',message:[313,760,468,322],sender:[316,1173,446,58]},
+ {src:'./wish-red.png',name:'Happy New Year · Red',paper:'#fff5e6',ink:'#70243b',message:[273,760,548,322],sender:[330,1165,418,58]}
 ];
 const WISH_PHOTO=[124,237,836,478];
 let wishCurrent=null,wishDetail=null,wishRenderToken=0,wishBlobUrl=null,wishBusy=false,wishReturnModal=null;
