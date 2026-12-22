@@ -587,9 +587,26 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 .world-map-retry{margin:7px auto 0;color:#ffedc5;border:1px solid #f7d98b55;background:#ffffff10;padding:7px 12px;font-size:11px;border-radius:20px}
 @media(prefers-reduced-motion:reduce){.world-map-spark{animation:none}.world-map-land{transition:none}}
 @media(max-width:600px){.world-map-panel{padding:6px 4px;margin:10px auto 13px}.world-map-info{font-size:11px}.world-map-legend{font-size:9px}}
+/* Make a Wish — a private, little magical moment at the tree top. */
+.tree-wish-star{position:absolute;top:0;left:50%;transform:translateX(-50%);width:24%;height:14.5%;z-index:7;min-width:44px;min-height:44px;border:0;padding:0;background:transparent;border-radius:45%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tree-wish-star:focus-visible{outline:2px solid #ffe9b4;outline-offset:3px}
+#makeWishModal{z-index:27}
+#makeWishModal .dialog{width:min(100%,390px);text-align:center;padding:24px 20px 20px;background:linear-gradient(145deg,#fff9ed,#f9ebdc);color:#745b63}
+.make-wish-symbol{font-size:48px;line-height:1.2;color:#d7aa50;text-shadow:0 0 25px #e9bd6d88;margin-bottom:8px}
+#makeWishModal h2{font-size:25px;margin:5px 0 12px}
+#makeWishModal .make-wish-copy{font:italic 17px/1.55 Georgia,serif;color:#825966;margin:8px 0 14px}
+#makeWishModal .make-wish-note{font:12px/1.5 system-ui,sans-serif;color:#947a7a;margin:0 0 16px}
+#makeWishModal .make-wish-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#makeWishModal .make-wish-actions button{min-height:42px;font-size:13px}
+#makeWishStars{position:fixed;inset:0;z-index:28;pointer-events:none;overflow:hidden}
+.make-wish-meteor{position:absolute;left:var(--sx);top:var(--sy);width:clamp(90px,18vw,190px);height:3px;border-radius:50%;background:linear-gradient(90deg,transparent,#ffe1a5bb,#fffbda);box-shadow:0 0 12px #ffdf85a0;transform-origin:right center;opacity:0;animation:makeWishMeteor var(--duration) var(--delay) ease-out forwards}
+.make-wish-meteor:after{content:"";position:absolute;right:-1px;top:-3px;width:9px;height:9px;border-radius:50%;background:#fff9df;box-shadow:0 0 11px 4px #ffe8a8}
+@keyframes makeWishMeteor{0%{opacity:0;transform:translate(0,0) rotate(145deg) scaleX(.3)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(-58vw,55vh) rotate(145deg) scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.make-wish-meteor{display:none}}
 </style></head>
-<body data-wish-card-version="16">
+<body data-wish-card-version="18">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
+<div id="makeWishStars" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
 <div class="wrap" id="publicPage">
  <div class="topbar"><div class="brand"><div class="brand-mark" id="brandMark">🌻</div><span id="brandName">COOHEART FAN PROJECT</span></div><div class="top-actions"><button class="ghost" id="openAbout">ABOUT</button><button class="ghost" id="openAdmin">ADMIN</button><div class="music-top-controls" id="music-player"><span class="music-top-label">♫ MUSIC</span><button type="button" id="music-toggle" class="ghost music-btn" aria-label="Play music" title="Play">▶</button><button type="button" id="mute-toggle" class="ghost music-btn" aria-label="Mute music" title="Mute">🔊</button></div></div></div>
@@ -619,7 +636,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
      <div class="side-flower">✿</div>
      <div class="side-note">A little sunshine<br>in our winter sky</div>
    </div>
-   <div class="tree-stage" id="treeStage"><div class="tree-art" id="treeArt"><img class="tree-photo" id="treePhoto" src="./cooheart-christmas-tree.png" alt="Cooheart Christmas tree"><div class="tree-shade"></div><div class="tree-twinkles" id="treeTwinkles" aria-hidden="true"></div><div class="ornaments" id="ornaments"></div></div><div class="tree-caption" id="treeCaption">Every ornament holds a little piece of love.</div></div>
+   <div class="tree-stage" id="treeStage"><div class="tree-art" id="treeArt"><img class="tree-photo" id="treePhoto" src="./cooheart-christmas-tree.png" alt="Cooheart Christmas tree"><div class="tree-shade"></div><div class="tree-twinkles" id="treeTwinkles" aria-hidden="true"></div><div class="ornaments" id="ornaments"></div></div><div class="tree-caption" id="treeCaption">Every ornament holds a little piece of love.</div><button type="button" id="openMakeWish" class="tree-wish-star" aria-label="Make a wish by tapping Cooheart" title="Make a Wish"></button></div>
    <div class="scene-side scene-right">
      <div class="stat-card"><span class="stat-icon">✧</span><strong id="count">0</strong><span>ORNAMENTS</span><i>little pieces of love</i></div>
      <div class="stat-card"><span class="stat-icon">♡</span><strong id="wishCount">0</strong><span>LITTLE WISHES</span><i>from Cooheart C7Minutes</i></div>
@@ -685,6 +702,15 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 
 <div class="modal" id="detailModal"><div class="dialog"><h2 id="detailName">A little memory ♡</h2><img id="detailImage" class="detail-image hidden" alt="ornament image"><p id="detailMessage"></p><p id="detailDate" class="filehint"></p><div class="dialog-actions" style="flex-wrap:wrap;align-items:center"><button type="button" class="primary" id="detailWishCard">🎁 Download Wish Card</button><button class="lightbtn" data-close="detailModal">Close</button></div></div></div>
 <div class="modal" id="galleryModal"><div class="dialog" style="width:min(100%,760px)"><h2>All little memories ♡</h2><p>ทุกคำอวยพรทั้งเก่าและใหม่สามารถดาวน์โหลดเป็นการ์ดได้ กดปุ่ม Download Card ใต้รายการที่ต้องการ</p><div class="gallery-search"><label for="gallerySearch">Search by fan name</label><input id="gallerySearch" type="search" placeholder="Type a name or username..." autocomplete="off"></div><p id="gallerySearchCount" class="gallery-search-count" role="status" aria-live="polite"></p><div class="gallery-grid" id="galleryGrid"></div><div class="dialog-actions"><button class="darkbtn" data-close="galleryModal">Close</button></div></div></div>
+<div class="modal" id="makeWishModal" aria-hidden="true">
+ <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="makeWishTitle">
+  <div class="make-wish-symbol" aria-hidden="true">✦</div>
+  <h2 id="makeWishTitle">Make a Wish ♡</h2>
+  <p id="makeWishCopy" class="make-wish-copy" role="status" aria-live="polite">Close your eyes, take a deep breath, and make a little wish.</p>
+  <p id="makeWishNote" class="make-wish-note">Keep your wish in your heart. No need to write it down.</p>
+  <div class="make-wish-actions"><button type="button" id="sendMakeWish" class="primary">Send it to the stars ✦</button><button type="button" id="closeMakeWish" class="lightbtn">Close</button></div>
+ </div>
+</div>
 <div class="modal" id="aboutModal"><div class="dialog"><h2 id="aboutTitle">Cooheart's Christmas Project ♡</h2><p>พื้นที่เล็ก ๆ ที่แฟนคลับทุกคนช่วยกันเติมความรัก รูปภาพ และความทรงจำลงบนต้นคริสต์มาสต้นเดียวกัน</p><p>โพสต์จะแสดงทันทีหลังส่ง โปรดส่งเฉพาะรูปและข้อความที่เหมาะสมและยินยอมให้เผยแพร่ต่อสาธารณะ</p><div class="dialog-actions"><button class="darkbtn" data-close="aboutModal">Close</button></div></div></div>
 
 <div class="modal" id="photoBoothModal" aria-hidden="true">
@@ -907,6 +933,55 @@ populateCountries();
 const icons={message:'♡',heart:'♥',star:'✦',gift:'🎁',photo:'✧'};
 function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',2600)}
 function openModal(id){$(id).classList.add('show')}function closeModal(id){$(id).classList.remove('show')}
+const STAR_WISH_LINES=[
+ 'May the universe be gentle with your heart.',
+ 'May the little wish in your heart find its way into the light.',
+ 'May beautiful things find you, even when you least expect them.',
+ 'May hope stay with you through every season.',
+ 'May your dreams feel a little closer tonight.',
+ 'May you always have a little light to guide you home.',
+ 'Even the smallest wish can hold the brightest hope.',
+ 'May the love you send into the world come back to you.'
+];
+let starWishSent=false,starWishTimer=null;
+function clearWishMeteors(){clearTimeout(starWishTimer);$('makeWishStars').replaceChildren()}
+function launchWishMeteors(){
+ clearWishMeteors();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const layer=$('makeWishStars');
+ for(let i=0;i<7;i++){
+  const star=document.createElement('span');star.className='make-wish-meteor';
+  star.style.setProperty('--sx',(54+Math.random()*42)+'vw');
+  star.style.setProperty('--sy',(1+Math.random()*31)+'vh');
+  star.style.setProperty('--delay',(i*.13)+'s');
+  star.style.setProperty('--duration',(1.5+Math.random()*.5)+'s');
+  layer.appendChild(star);
+ }
+ starWishTimer=setTimeout(clearWishMeteors,3400);
+}
+function openMakeWish(){
+ clearWishMeteors();starWishSent=false;
+ $('makeWishTitle').textContent='Make a Wish ♡';
+ $('makeWishCopy').textContent='Close your eyes, take a deep breath, and make a little wish.';
+ $('makeWishNote').textContent='Keep your wish in your heart. No need to write it down.';
+ $('sendMakeWish').classList.remove('hidden');$('sendMakeWish').disabled=false;
+ openModal('makeWishModal');$('makeWishModal').setAttribute('aria-hidden','false');$('sendMakeWish').focus();
+}
+function sendMakeWish(){
+ if(starWishSent)return;starWishSent=true;
+ $('sendMakeWish').disabled=true;$('sendMakeWish').classList.add('hidden');
+ $('makeWishTitle').textContent='Your wish is with the stars ✨';
+ $('makeWishCopy').textContent=STAR_WISH_LINES[Math.floor(Math.random()*STAR_WISH_LINES.length)];
+ $('makeWishNote').textContent='With love, C7Minutes ♡';
+ launchWishMeteors();$('closeMakeWish').focus();
+}
+function closeMakeWish(){
+ clearWishMeteors();closeModal('makeWishModal');$('makeWishModal').setAttribute('aria-hidden','true');$('openMakeWish').focus();
+}
+$('openMakeWish').addEventListener('click',openMakeWish);
+$('sendMakeWish').addEventListener('click',sendMakeWish);
+$('closeMakeWish').addEventListener('click',closeMakeWish);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('makeWishModal').classList.contains('show'))closeMakeWish()});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const m=$(b.dataset.close);if(m){m.classList.remove('show');if(m.id==='photoBoothModal'){m.style.display='none';m.setAttribute('aria-hidden','true');}}}));
 function makeSnow(enabled){$('snow').innerHTML='';if(!enabled)return;for(let i=0;i<38;i++){const f=document.createElement('span');f.className='flake';f.textContent='✦';f.style.left=Math.random()*100+'%';f.style.fontSize=(5+Math.random()*9)+'px';f.style.animationDuration=(7+Math.random()*12)+'s';f.style.animationDelay=(-Math.random()*18)+'s';$('snow').appendChild(f)}}
 function assetUrl(path){if(!path)return null;return db.storage.from(ASSET_BUCKET).getPublicUrl(path).data.publicUrl}
