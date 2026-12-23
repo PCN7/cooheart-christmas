@@ -665,8 +665,26 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 }
 @keyframes makeWishTail{0%{transform:scaleX(.03);opacity:0}24%{transform:scaleX(.74);opacity:.85}51%{transform:scaleX(1);opacity:1}78%{transform:scaleX(.83);opacity:.55}100%{transform:scaleX(.32);opacity:0}}
 @media(prefers-reduced-motion:reduce){.make-wish-meteor{display:none}}
+
+/* Local-only celebration: show the visitor exactly where their new wish landed. */
+.ornament.my-wish-highlight{
+ z-index:19!important;scale:1.25!important;animation:none!important;
+ transform:translate(-50%,-50%) rotate(0deg)!important;
+ filter:brightness(1.10) drop-shadow(0 0 10px #ffdc82) drop-shadow(0 0 20px #ffd982);
+}
+.own-wish-halo{position:absolute;inset:-9px;border:2px solid #fff1bb;border-radius:50%;pointer-events:none;
+ box-shadow:0 0 0 5px #ffe5a83b,0 0 24px #ffcd67;z-index:5;animation:ownWishGlow 1.5s ease-in-out infinite}
+.own-wish-label{position:absolute;bottom:calc(100% + 17px);left:50%;transform:translateX(-50%);
+ white-space:nowrap;padding:6px 11px;border-radius:20px;background:#fff4d9;color:#725036;
+ font:800 11px/1.25 system-ui,-apple-system,sans-serif;letter-spacing:.02em;
+ box-shadow:0 2px 9px #37270f55;z-index:6;pointer-events:none;text-shadow:none}
+.own-wish-label:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);
+ border:6px solid transparent;border-top-color:#fff4d9}
+@keyframes ownWishGlow{0%,100%{box-shadow:0 0 0 4px #ffe5a83b,0 0 19px #ffcd67}50%{box-shadow:0 0 0 10px #ffe5a82b,0 0 32px #ffedb1}}
+@media(prefers-reduced-motion:reduce){.own-wish-halo{animation:none}}
+
 </style></head>
-<body data-wish-card-version="28">
+<body data-wish-card-version="30">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div id="makeWishStars" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
@@ -835,6 +853,7 @@ const $=id=>document.getElementById(id);
 let ornaments=[],settings=null,currentAdmin=null,pollTimer=null;
 let adminWishRows=[],moderationReady=false,thumbnailReady=false,wishesOpen=true,reportCounts={},treeSample=null,galleryLimit=48;
 const TREE_LIMIT=50;
+let activeOwnWishId=null,ownWishTimer=null,ownWishRevealToken=0,pendingOwnCard=null;
 const COUNTRY_NAMES={"AW":"Aruba","AF":"Afghanistan","AO":"Angola","AI":"Anguilla","AX":"Åland Islands","AL":"Albania","AD":"Andorra","AE":"United Arab Emirates","AR":"Argentina","AM":"Armenia","AS":"American Samoa","AQ":"Antarctica","TF":"French Southern Territories","AG":"Antigua and Barbuda","AU":"Australia","AT":"Austria","AZ":"Azerbaijan","BI":"Burundi","BE":"Belgium","BJ":"Benin","BQ":"Bonaire, Sint Eustatius and Saba","BF":"Burkina Faso","BD":"Bangladesh","BG":"Bulgaria","BH":"Bahrain","BS":"Bahamas","BA":"Bosnia and Herzegovina","BL":"Saint Barthélemy","BY":"Belarus","BZ":"Belize","BM":"Bermuda","BO":"Bolivia","BR":"Brazil","BB":"Barbados","BN":"Brunei Darussalam","BT":"Bhutan","BV":"Bouvet Island","BW":"Botswana","CF":"Central African Republic","CA":"Canada","CC":"Cocos (Keeling) Islands","CH":"Switzerland","CL":"Chile","CN":"China","CI":"Côte d'Ivoire","CM":"Cameroon","CD":"Congo, The Democratic Republic of the","CG":"Congo","CK":"Cook Islands","CO":"Colombia","KM":"Comoros","CV":"Cabo Verde","CR":"Costa Rica","CU":"Cuba","CW":"Curaçao","CX":"Christmas Island","KY":"Cayman Islands","CY":"Cyprus","CZ":"Czechia","DE":"Germany","DJ":"Djibouti","DM":"Dominica","DK":"Denmark","DO":"Dominican Republic","DZ":"Algeria","EC":"Ecuador","EG":"Egypt","ER":"Eritrea","EH":"Western Sahara","ES":"Spain","EE":"Estonia","ET":"Ethiopia","FI":"Finland","FJ":"Fiji","FK":"Falkland Islands (Malvinas)","FR":"France","FO":"Faroe Islands","FM":"Micronesia, Federated States of","GA":"Gabon","GB":"United Kingdom","GE":"Georgia","GG":"Guernsey","GH":"Ghana","GI":"Gibraltar","GN":"Guinea","GP":"Guadeloupe","GM":"Gambia","GW":"Guinea-Bissau","GQ":"Equatorial Guinea","GR":"Greece","GD":"Grenada","GL":"Greenland","GT":"Guatemala","GF":"French Guiana","GU":"Guam","GY":"Guyana","HK":"Hong Kong","HM":"Heard Island and McDonald Islands","HN":"Honduras","HR":"Croatia","HT":"Haiti","HU":"Hungary","ID":"Indonesia","IM":"Isle of Man","IN":"India","IO":"British Indian Ocean Territory","IE":"Ireland","IR":"Iran","IQ":"Iraq","IS":"Iceland","IL":"Israel","IT":"Italy","JM":"Jamaica","JE":"Jersey","JO":"Jordan","JP":"Japan","KZ":"Kazakhstan","KE":"Kenya","KG":"Kyrgyzstan","KH":"Cambodia","KI":"Kiribati","KN":"Saint Kitts and Nevis","KR":"South Korea","KW":"Kuwait","LA":"Laos","LB":"Lebanon","LR":"Liberia","LY":"Libya","LC":"Saint Lucia","LI":"Liechtenstein","LK":"Sri Lanka","LS":"Lesotho","LT":"Lithuania","LU":"Luxembourg","LV":"Latvia","MO":"Macao","MF":"Saint Martin (French part)","MA":"Morocco","MC":"Monaco","MD":"Moldova","MG":"Madagascar","MV":"Maldives","MX":"Mexico","MH":"Marshall Islands","MK":"North Macedonia","ML":"Mali","MT":"Malta","MM":"Myanmar","ME":"Montenegro","MN":"Mongolia","MP":"Northern Mariana Islands","MZ":"Mozambique","MR":"Mauritania","MS":"Montserrat","MQ":"Martinique","MU":"Mauritius","MW":"Malawi","MY":"Malaysia","YT":"Mayotte","NA":"Namibia","NC":"New Caledonia","NE":"Niger","NF":"Norfolk Island","NG":"Nigeria","NI":"Nicaragua","NU":"Niue","NL":"Netherlands","NO":"Norway","NP":"Nepal","NR":"Nauru","NZ":"New Zealand","OM":"Oman","PK":"Pakistan","PA":"Panama","PN":"Pitcairn","PE":"Peru","PH":"Philippines","PW":"Palau","PG":"Papua New Guinea","PL":"Poland","PR":"Puerto Rico","KP":"North Korea","PT":"Portugal","PY":"Paraguay","PS":"Palestine, State of","PF":"French Polynesia","QA":"Qatar","RE":"Réunion","RO":"Romania","RU":"Russian Federation","RW":"Rwanda","SA":"Saudi Arabia","SD":"Sudan","SN":"Senegal","SG":"Singapore","GS":"South Georgia and the South Sandwich Islands","SH":"Saint Helena, Ascension and Tristan da Cunha","SJ":"Svalbard and Jan Mayen","SB":"Solomon Islands","SL":"Sierra Leone","SV":"El Salvador","SM":"San Marino","SO":"Somalia","PM":"Saint Pierre and Miquelon","RS":"Serbia","SS":"South Sudan","ST":"Sao Tome and Principe","SR":"Suriname","SK":"Slovakia","SI":"Slovenia","SE":"Sweden","SZ":"Eswatini","SX":"Sint Maarten (Dutch part)","SC":"Seychelles","SY":"Syria","TC":"Turks and Caicos Islands","TD":"Chad","TG":"Togo","TH":"Thailand","TJ":"Tajikistan","TK":"Tokelau","TM":"Turkmenistan","TL":"Timor-Leste","TO":"Tonga","TT":"Trinidad and Tobago","TN":"Tunisia","TR":"Türkiye","TV":"Tuvalu","TW":"Taiwan","TZ":"Tanzania","UG":"Uganda","UA":"Ukraine","UM":"United States Minor Outlying Islands","UY":"Uruguay","US":"United States","UZ":"Uzbekistan","VA":"Holy See (Vatican City State)","VC":"Saint Vincent and the Grenadines","VE":"Venezuela","VG":"Virgin Islands, British","VI":"Virgin Islands, U.S.","VN":"Vietnam","VU":"Vanuatu","WF":"Wallis and Futuna","WS":"Samoa","YE":"Yemen","ZA":"South Africa","ZM":"Zambia","ZW":"Zimbabwe"};
 let countrySchemaReady=false;
 let countryDisplayNames=null;
@@ -1245,6 +1264,11 @@ function renderOrnaments(){
  const byId=new Map(ornaments.map(o=>[String(o.id),o]));
  let selected=treeSample?treeSample.map(id=>byId.get(id)).filter(Boolean):ornaments.slice(0,TREE_LIMIT);
  if(selected.length<Math.min(TREE_LIMIT,ornaments.length)){const used=new Set(selected.map(o=>String(o.id)));selected=selected.concat(ornaments.filter(o=>!used.has(String(o.id))).slice(0,TREE_LIMIT-selected.length))}
+ if(activeOwnWishId&&byId.has(activeOwnWishId)&&!selected.some(o=>String(o.id)===activeOwnWishId)){
+  selected=[byId.get(activeOwnWishId),...selected.filter(o=>String(o.id)!==activeOwnWishId)].slice(0,TREE_LIMIT);
+  // Keep the revealed wish in this batch after the glow ends.
+  treeSample=selected.map(o=>String(o.id));
+ }
  const positions=getTreePositions(selected),count=selected.length;
  $('shuffleWishes').classList.toggle('hidden',ornaments.length<=TREE_LIMIT);
  $('treeBatchHint').classList.toggle('hidden',ornaments.length<=TREE_LIMIT);
@@ -1255,7 +1279,7 @@ function renderOrnaments(){
   const type=['photo','message','heart','star','gift'].includes(o.ornament_type)?o.ornament_type:'photo';
   const b=document.createElement('button');
   b.className='ornament '+(type==='message'?'note':type)+' '+(o.image_path?'has-image':'no-image');
-  b.dataset.shape=type;b.style.left=pos.x+'%';b.style.top=pos.y+'%';
+  b.dataset.shape=type;b.dataset.wishId=String(o.id);b.style.left=pos.x+'%';b.style.top=pos.y+'%';
   b.style.setProperty('--delay',(-((i*1.73)%7)).toFixed(2)+'s');
   b.style.setProperty('--swing',(3.8+(i%7)*.43)+'s');
   b.style.setProperty('--tilt',(((i*17)%9)-4)+'deg');
@@ -1275,9 +1299,50 @@ function renderOrnaments(){
    wish.textContent=text?(text.length>11?text.slice(0,10)+'…':text):(type==='photo'?'SUNSHINE':type==='message'?'A WISH':type==='heart'?'LOVE':type==='star'?'SHINE':'FOR YOU');
    deco.appendChild(wish);face.appendChild(deco);
   }
-  b.appendChild(face);b.addEventListener('click',()=>showDetail(o));root.appendChild(b);
+  b.appendChild(face);
+  if(activeOwnWishId===String(o.id)){
+   b.classList.add('my-wish-highlight');
+   const halo=document.createElement('span');halo.className='own-wish-halo';halo.setAttribute('aria-hidden','true');
+   const label=document.createElement('span');label.className='own-wish-label';label.textContent='✦ Your wish ♡';
+   b.append(halo,label);
+  }
+  b.addEventListener('click',()=>showDetail(o));root.appendChild(b);
  });
  $('wishCount').textContent=ornaments.length.toLocaleString();
+}
+function clearOwnWishHighlight(){
+ clearTimeout(ownWishTimer);ownWishTimer=null;activeOwnWishId=null;
+ for(const b of $('ornaments').querySelectorAll('.my-wish-highlight')){
+  b.classList.remove('my-wish-highlight');b.querySelector('.own-wish-halo')?.remove();b.querySelector('.own-wish-label')?.remove();
+ }
+}
+async function revealOwnWish(id,{duration=3800}={}){
+ if(id==null)return false;
+ const key=String(id),token=++ownWishRevealToken;
+ if(!ornaments.some(o=>String(o.id)===key)){
+  // The INSERT has succeeded but a realtime refresh may still be in flight.
+  await Promise.race([loadOrnaments().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,5000))]);
+ }
+ if(token!==ownWishRevealToken||!ornaments.some(o=>String(o.id)===key))return false;
+ clearOwnWishHighlight();activeOwnWishId=key;renderOrnaments();
+ const target=Array.from($('ornaments').children).find(b=>b.dataset.wishId===key);
+ if(!target){clearOwnWishHighlight();return false}
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ target.scrollIntoView({behavior:reduced?'instant':'smooth',block:'center',inline:'nearest'});
+ ownWishTimer=setTimeout(()=>{if(token===ownWishRevealToken)clearOwnWishHighlight()},duration);
+ return true;
+}
+async function celebrateOwnWish(card){
+ pendingOwnCard=card;
+ $('wishCardReopen').classList.remove('hidden');
+ try{
+  if(await revealOwnWish(card.id))await new Promise(resolve=>setTimeout(resolve,3200));
+ }catch(error){console.warn('Wish highlight could not be displayed',error)}
+ // Do not interrupt a different dialog the visitor opened during the celebration.
+ // Their own card is still available from the existing View last wish card button.
+ if(pendingOwnCard===card&&!document.querySelector('.modal.show,.admin.show')){
+  pendingOwnCard=null;openWishCard(card);
+ }
 }
 function showDetail(o){wishDetail=o;$('reportWishBtn').classList.toggle('hidden',!moderationReady);$('detailName').textContent=countrySenderName(o.nickname,o.country_code)+' ♡';$('detailMessage').textContent=o.message||'';$('detailDate').textContent=new Date(o.created_at).toLocaleString('th-TH');const url=ornamentUrl(o.image_path);$('detailImage').classList.toggle('hidden',!url);if(url)$('detailImage').src=url;openModal('detailModal')}
 let ornamentLoadPromise=null,lastPublicWishSnapshot=null,ornamentRefreshTimer=null;
@@ -1315,6 +1380,7 @@ async function loadOrnamentsNow(){
  if(currentAdmin){await refreshReportCounts();renderAdminList()}
 }
 $('shuffleWishes').addEventListener('click',()=>{
+ ++ownWishRevealToken;clearOwnWishHighlight();
  const deck=[...ornaments];for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
  treeSample=deck.slice(0,TREE_LIMIT).map(o=>String(o.id));renderOrnaments();
 });
@@ -1646,6 +1712,7 @@ function openWishFromRecord(o,returnTo){
 $('detailWishCard').addEventListener('click',()=>openWishFromRecord(wishDetail,'detailModal'));
 $('wishCardRetry').addEventListener('click',wishRender);
 $('wishCardReopen').addEventListener('click',()=>{
+ if(pendingOwnCard){const card=pendingOwnCard;pendingOwnCard=null;openWishCard(card);return}
  if(!wishCurrent)return;
  wishReturnModal=null;
  if(wishBlobUrl&&wishCurrent.serial!==wishKeepsakeNumber(wishCurrent.id)){openWishCard(wishCurrent);return}
@@ -1734,7 +1801,7 @@ $('submitOrnament').addEventListener('click',async()=>{
   const {data:saved,error}=await db.from('ornaments').insert(payload).select('id').single();if(error)throw error;
   const savedPath=path;path=null;thumbPath=null;safeLocalSet('cooheart-wish-last',String(Date.now()));treeSample=null;lastPublicWishSnapshot=null;
   closeModal('uploadModal');$('nickname').value='';$('message').value='';$('countryCode').value='';$('photoInput').value='';$('photoPreview').classList.add('hidden');$('uploadStatus').textContent='';
-  const healing=wishHealingLine();toast(healing);openWishCard({id:saved?.id,nickname,message,file,imagePath:savedPath,healing,countryCode});void loadOrnaments();
+  const healing=wishHealingLine();toast(healing);void celebrateOwnWish({id:saved?.id,nickname,message,file,imagePath:savedPath,healing,countryCode});
  }catch(e){if(path){const cleanup=await db.storage.from(ORNAMENT_BUCKET).remove([path,thumbPath].filter(Boolean));if(cleanup.error)console.warn('Unused photo cleanup failed',cleanup.error.message)}console.error(e);showSubmissionError(e)}
  finally{delete btn.dataset.busy;btn.textContent='Hang on the tree';syncWishAccess()}
 });
