@@ -666,7 +666,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 @keyframes makeWishTail{0%{transform:scaleX(.03);opacity:0}24%{transform:scaleX(.74);opacity:.85}51%{transform:scaleX(1);opacity:1}78%{transform:scaleX(.83);opacity:.55}100%{transform:scaleX(.32);opacity:0}}
 @media(prefers-reduced-motion:reduce){.make-wish-meteor{display:none}}
 </style></head>
-<body data-wish-card-version="25">
+<body data-wish-card-version="26">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div id="makeWishStars" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
@@ -1725,7 +1725,6 @@ function exportWishesScrapbook(){
   </section>`);
  }
  const emptyPage=total===0?`<section class="memory-page empty-page"><div class="empty-note">No wishes yet ♡</div></section>`:'';
- const pages=cardPages.join('')||emptyPage;
  const cover=`<section class="cover-page">
   <div class="cover-stars">✦　✧　✦　✧　✦</div>
   <div class="cover-sunflower">✿</div>
@@ -1737,6 +1736,11 @@ function exportWishesScrapbook(){
   <div class="cover-count"><strong>${total.toLocaleString('en-US')}</strong><span>MEMORIES</span></div>
   <div class="cover-footer">MADE WITH LOVE FOR COOHEART · 2026–2027</div>
  </section>`;
+ // Mobile print engines may reserve margins and headers even with @page margin:0.
+ // Scale the entire A4 design inside a smaller, non-fragmenting print sheet.
+ const mobilePrint=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const scrapbookSheets=[cover,...(cardPages.length?cardPages:[emptyPage])];
+ const printPages=mobilePrint?scrapbookSheets.map(sheet=>`<div class="print-sheet">${sheet}</div>`).join(''):scrapbookSheets.join('');
  const doc=`<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Cooheart Wishes Scrapbook</title>
  <style>
@@ -1801,8 +1805,15 @@ function exportWishesScrapbook(){
  .page-footer{position:absolute;bottom:8mm;left:16mm;right:16mm;display:flex;justify-content:space-between;border-top:1px solid #e4d9c4;padding-top:3mm;font-size:6.5pt;letter-spacing:1px;color:#a99b80}
  .empty-page{display:grid;place-items:center}.empty-note{font:italic 22pt Georgia,serif;color:#a38650}
  @media screen{body{padding:20px 0}.cover-page,.memory-page{margin:0 auto 20px;box-shadow:0 12px 35px #0002}}
- @media print{html,body{background:#fff}.cover-page,.memory-page{margin:0;box-shadow:none}.memory-page:last-child{page-break-after:auto;break-after:auto}}
- </style></head><body>${cover}${pages}
+ @media print{
+  html,body{background:#fff}
+  .cover-page,.memory-page{margin:0;box-shadow:none;page-break-inside:avoid;break-inside:avoid}
+  .memory-page:last-child{page-break-after:auto;break-after:auto}
+  .mobile-print .print-sheet{position:relative;width:170.1mm;height:241mm;margin:0 auto;overflow:hidden;page-break-inside:avoid;break-inside:avoid;page-break-after:always;break-after:page}
+  .mobile-print .print-sheet:last-child{page-break-after:auto;break-after:auto}
+  .mobile-print .print-sheet>.cover-page,.mobile-print .print-sheet>.memory-page{position:absolute;top:0;left:0;transform:scale(.81);transform-origin:top left;margin:0;page-break-after:auto;break-after:auto}
+ }
+ </style></head><body class="${mobilePrint?'mobile-print':''}">${printPages}
  <script>
  window.addEventListener('load',async()=>{
   const imgs=[...document.images];
