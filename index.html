@@ -732,8 +732,24 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
  100%{transform:translate(-50%,-50%) translate3d(0,0,0) scale(1) rotate(0deg);opacity:1}
 }
 
+/* Zoom only the tree, not the entire page. Head, lights and ornaments move together. */
+.tree-zoom-viewport{position:absolute;inset:0;overflow:visible;touch-action:pan-y}
+.tree-zoom-content{position:absolute;inset:0;transform-origin:50% 50%}
+.tree-zoom-viewport.is-zoomed{overflow:hidden;touch-action:none;cursor:grab}
+.tree-zoom-viewport.is-zoomed .tree-zoom-content{will-change:transform}
+.tree-zoom-viewport.is-dragging,.tree-zoom-viewport.is-dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.tree-zoom-viewport img{-webkit-user-drag:none;user-select:none}
+.tree-zoom-controls{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:12px auto 2px;color:#f4dfae;font-size:12px}
+.tree-zoom-controls button{height:38px;min-width:38px;border:1px solid #f7d98b55;border-radius:99px;background:#12223f65;color:#fff0ca;padding:0 10px;font-size:16px;line-height:1;box-shadow:none}
+.tree-zoom-controls button:disabled{opacity:.35;cursor:default}
+.tree-zoom-controls .tree-zoom-reset{font-size:12px;margin-left:2px}
+.tree-zoom-controls .tree-zoom-value{min-width:42px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.tree-zoom-controls button:focus-visible,.tree-zoom-viewport:focus-visible{outline:2px solid #f7d98b;outline-offset:3px}
+.tree-zoom-controls .tree-zoom-hint{font-size:11px;color:#fff0cc;flex-basis:100%;text-align:center;line-height:1.4}
+@media(pointer:coarse){.tree-zoom-controls button{min-width:44px;height:44px}}
+
 </style></head>
-<body data-wish-card-version="34">
+<body data-wish-card-version="35">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div id="makeWishStars" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
@@ -765,13 +781,20 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
      <div class="side-flower">✿</div>
      <div class="side-note">A little sunshine<br>in our winter sky</div>
    </div>
-   <div class="tree-stage" id="treeStage"><div class="tree-art" id="treeArt"><img class="tree-photo" id="treePhoto" src="./cooheart-christmas-tree.png" alt="Cooheart Christmas tree"><div class="tree-shade"></div><div class="tree-twinkles" id="treeTwinkles" aria-hidden="true"></div><div class="ornaments" id="ornaments"></div></div><div class="tree-caption" id="treeCaption">Every ornament holds a little piece of love.</div><button type="button" id="openMakeWish" class="tree-wish-star" aria-label="Make a wish by tapping Cooheart" title="Make a Wish"></button><span class="tree-wish-hint" aria-hidden="true">← Tap Cooheart’s head to make a wish ♡</span></div>
+   <div class="tree-stage" id="treeStage"><div class="tree-zoom-viewport" id="treeZoomViewport" role="group" aria-label="Christmas tree, zoom and drag to explore" tabindex="0"><div class="tree-zoom-content" id="treeZoomContent"><div class="tree-art" id="treeArt"><img class="tree-photo" id="treePhoto" src="./cooheart-christmas-tree.png" alt="Cooheart Christmas tree"><div class="tree-shade"></div><div class="tree-twinkles" id="treeTwinkles" aria-hidden="true"></div><div class="ornaments" id="ornaments"></div></div><button type="button" id="openMakeWish" class="tree-wish-star" aria-label="Make a wish by tapping Cooheart" title="Make a Wish"></button><span class="tree-wish-hint" aria-hidden="true">← Tap Cooheart’s head to make a wish ♡</span></div></div><div class="tree-caption" id="treeCaption">Every ornament holds a little piece of love.</div></div>
    <div class="scene-side scene-right">
      <div class="stat-card"><span class="stat-icon">♡</span><strong id="wishCount">0</strong><span>LITTLE WISHES</span><i>from Cooheart C7Minutes</i></div>
      <div class="right-decoration">✦　✧　✦</div>
      <div class="side-note">Made with love,<br>just for you.</div>
    </div>
  </section>
+ <div class="tree-zoom-controls" role="group" aria-label="Tree zoom">
+  <button type="button" id="treeZoomOut" aria-label="Zoom out" disabled>−</button>
+  <span class="tree-zoom-value" id="treeZoomValue" aria-live="polite">100%</span>
+  <button type="button" id="treeZoomIn" aria-label="Zoom in">+</button>
+  <button type="button" class="tree-zoom-reset" id="treeZoomReset" disabled>Reset view</button>
+  <span class="tree-zoom-hint">✦ Zoom in to see your little memories ♡</span>
+ </div>
  <div class="tree-actions"><button class="primary" id="hangBtn">＋ Hang your love</button><button class="secondary" id="galleryBtn">View all ornaments</button><button class="secondary all-wish-cards" id="allWishCardsBtn" type="button">🎁 Download Wish Cards</button><button class="secondary all-wish-cards hidden" id="shuffleWishes" type="button">✦ Shuffle Wishes</button></div><p id="treeBatchHint" class="hidden" style="text-align:center;font-size:12px;color:#fff0d0"></p>
  <div class="scene-bottom"><span>✧</span><span>✿</span><span>❄</span><span>✦</span><span>❄</span><span>✿</span><span>✧</span></div>
 
@@ -1440,6 +1463,7 @@ async function revealOwnWish(id,{duration=3200}={}){
   await Promise.race([loadOrnaments().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,5000))]);
  }
  if(token!==ownWishRevealToken||!ornaments.some(o=>String(o.id)===key))return false;
+ window.resetTreeZoom?.();
  clearOwnWishHighlight();activeOwnWishId=key;ownWishPhase='flight';renderOrnaments();
  let target=ownWishTarget(key);
  if(!target){clearOwnWishHighlight();return false}
@@ -2943,4 +2967,87 @@ scrapbook:{
 })();
 </script>
 
+<script>
+(function(){
+ const view=document.getElementById('treeZoomViewport'),content=document.getElementById('treeZoomContent');
+ if(!view||!content)return;
+ const out=document.getElementById('treeZoomOut'),plus=document.getElementById('treeZoomIn'),reset=document.getElementById('treeZoomReset'),value=document.getElementById('treeZoomValue');
+ let z=1,x=0,y=0,mouse=null,touch=null,suppress=0;
+ const min=1,max=3,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+ function render(){
+  if(z<=1.001){z=1;x=0;y=0}
+  const mx=(z-1)*view.clientWidth/2,my=(z-1)*view.clientHeight/2;
+  x=clamp(x,-mx,mx);y=clamp(y,-my,my);
+  view.classList.toggle('is-zoomed',z>1);
+  content.style.transform=z===1?'none':'translate3d('+x+'px,'+y+'px,0) scale('+z+')';
+  const label=Math.round(z*100)+'%';if(value.textContent!==label)value.textContent=label;
+  out.disabled=z<=min;plus.disabled=z>=max;reset.disabled=z<=min;
+ }
+ function zoomTo(next,clientX,clientY){
+  next=clamp(next,min,max);const r=view.getBoundingClientRect();
+  const fx=(clientX??(r.left+r.width/2))-r.left-r.width/2,fy=(clientY??(r.top+r.height/2))-r.top-r.height/2;
+  x=fx-(fx-x)*next/z;y=fy-(fy-y)*next/z;z=next;render();
+ }
+ function pan(dx,dy){if(z>1){x+=dx;y+=dy;render()}}
+ window.resetTreeZoom=function(){z=1;x=0;y=0;mouse=null;touch=null;view.classList.remove('is-dragging');render()};
+ out.addEventListener('click',()=>zoomTo(z/1.35));
+ plus.addEventListener('click',()=>zoomTo(z*1.35));
+ reset.addEventListener('click',window.resetTreeZoom);
+ view.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoomTo(z*Math.exp(-e.deltaY*.005),e.clientX,e.clientY)},{passive:false});
+ view.addEventListener('keydown',e=>{
+  if(e.target!==view)return;
+  if(e.key==='+'||e.key==='='){zoomTo(z*1.35);e.preventDefault()}
+  else if(e.key==='-'){zoomTo(z/1.35);e.preventDefault()}
+  else if(e.key==='0'){window.resetTreeZoom();e.preventDefault()}
+  else if(z>1&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){pan(e.key==='ArrowLeft'?45:e.key==='ArrowRight'?-45:0,e.key==='ArrowUp'?45:e.key==='ArrowDown'?-45:0);e.preventDefault()}
+ });
+ view.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'||e.button!==0||z===1)return;
+  mouse={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+ });
+ view.addEventListener('pointermove',e=>{
+  if(!mouse||mouse.id!==e.pointerId)return;
+  const dx=e.clientX-mouse.x,dy=e.clientY-mouse.y;
+  if(!mouse.moved&&Math.hypot(dx,dy)<5)return;
+  if(!mouse.moved){mouse.moved=true;try{view.setPointerCapture(e.pointerId)}catch{}}
+  view.classList.add('is-dragging');pan(dx,dy);mouse.x=e.clientX;mouse.y=e.clientY;e.preventDefault();
+ });
+ function endMouse(e){
+  if(!mouse||e.pointerId!==mouse.id)return;
+  if(mouse.moved)suppress=performance.now()+350;mouse=null;view.classList.remove('is-dragging');
+ }
+ view.addEventListener('pointerup',endMouse);view.addEventListener('pointercancel',endMouse);
+ view.addEventListener('lostpointercapture',endMouse);
+ // Touch pinch works on the tree. Single-finger page scroll is unchanged at 100%.
+ function pair(ts){const a=ts[0],b=ts[1];return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}}
+ view.addEventListener('touchstart',e=>{
+  if(e.touches.length>=2){touch={kind:'pinch',...pair(e.touches),moved:true};suppress=performance.now()+350;e.preventDefault()}
+  else if(z>1&&e.touches.length===1){const a=e.touches[0];touch={kind:'pan',x:a.clientX,y:a.clientY,moved:false}}
+ },{passive:false});
+ view.addEventListener('touchmove',e=>{
+  if(e.touches.length>=2){
+   const p=pair(e.touches);
+   if(!touch||touch.kind!=='pinch')touch={kind:'pinch',...p,moved:true};
+   else{zoomTo(z*p.d/touch.d,touch.x,touch.y);pan(p.x-touch.x,p.y-touch.y);touch={kind:'pinch',...p,moved:true}}
+   suppress=performance.now()+350;view.classList.add('is-dragging');e.preventDefault();return;
+  }
+  if(!touch||touch.kind!=='pan'||z===1||!e.touches.length)return;
+  const a=e.touches[0],dx=a.clientX-touch.x,dy=a.clientY-touch.y;
+  if(!touch.moved&&Math.hypot(dx,dy)<5)return;
+  touch.moved=true;pan(dx,dy);touch.x=a.clientX;touch.y=a.clientY;
+  suppress=performance.now()+350;view.classList.add('is-dragging');e.preventDefault();
+ },{passive:false});
+ function endTouch(e){
+  if(!touch)return;
+  if(touch.moved)suppress=performance.now()+350;
+  if(e.touches.length===1&&z>1){const a=e.touches[0];touch={kind:'pan',x:a.clientX,y:a.clientY,moved:true}}
+  else {touch=null;view.classList.remove('is-dragging')}
+ }
+ view.addEventListener('touchend',endTouch);view.addEventListener('touchcancel',()=>{touch=null;suppress=performance.now()+350;view.classList.remove('is-dragging')});
+ view.addEventListener('click',e=>{if(performance.now()<suppress){e.preventDefault();e.stopImmediatePropagation()}},true);
+ view.addEventListener('dragstart',e=>e.preventDefault());
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(render).observe(view);else window.addEventListener('resize',render);
+ render();
+})();
+</script>
 </body></html>
