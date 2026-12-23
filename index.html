@@ -643,7 +643,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 @keyframes makeWishTail{0%{transform:scaleX(.03);opacity:0}24%{transform:scaleX(.74);opacity:.85}51%{transform:scaleX(1);opacity:1}78%{transform:scaleX(.83);opacity:.55}100%{transform:scaleX(.32);opacity:0}}
 @media(prefers-reduced-motion:reduce){.make-wish-meteor{display:none}}
 </style></head>
-<body data-wish-card-version="22">
+<body data-wish-card-version="23">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div id="makeWishStars" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
@@ -677,7 +677,6 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
    </div>
    <div class="tree-stage" id="treeStage"><div class="tree-art" id="treeArt"><img class="tree-photo" id="treePhoto" src="./cooheart-christmas-tree.png" alt="Cooheart Christmas tree"><div class="tree-shade"></div><div class="tree-twinkles" id="treeTwinkles" aria-hidden="true"></div><div class="ornaments" id="ornaments"></div></div><div class="tree-caption" id="treeCaption">Every ornament holds a little piece of love.</div><button type="button" id="openMakeWish" class="tree-wish-star" aria-label="Make a wish by tapping Cooheart" title="Make a Wish"></button><span class="tree-wish-hint" aria-hidden="true">← Tap Cooheart’s head to make a wish ♡</span></div>
    <div class="scene-side scene-right">
-     <div class="stat-card"><span class="stat-icon">✧</span><strong id="count">0</strong><span>ORNAMENTS</span><i>little pieces of love</i></div>
      <div class="stat-card"><span class="stat-icon">♡</span><strong id="wishCount">0</strong><span>LITTLE WISHES</span><i>from Cooheart C7Minutes</i></div>
      <div class="right-decoration">✦　✧　✦</div>
      <div class="side-note">Made with love,<br>just for you.</div>
@@ -1144,7 +1143,6 @@ function renderOrnaments(){
   }
   b.appendChild(face);b.addEventListener('click',()=>showDetail(o));root.appendChild(b);
  });
- $('count').textContent=ornaments.length.toLocaleString();
  $('wishCount').textContent=ornaments.filter(o=>!!(o.message||'').trim()).length.toLocaleString();
 }
 function showDetail(o){wishDetail=o;$('detailName').textContent=countrySenderName(o.nickname,o.country_code)+' ♡';$('detailMessage').textContent=o.message||'';$('detailDate').textContent=new Date(o.created_at).toLocaleString('th-TH');const url=ornamentUrl(o.image_path);$('detailImage').classList.toggle('hidden',!url);if(url)$('detailImage').src=url;openModal('detailModal')}
