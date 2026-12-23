@@ -572,7 +572,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 #countryHint{margin-top:5px;line-height:1.5}
 @media(max-width:600px){.world-love{margin:16px auto 20px;padding:16px 12px}.world-country-list{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}.world-country{padding:8px;font-size:11px}.world-stat strong{font-size:24px}}
 /* A real-data world map: only countries with a recorded wish light up. */
-.world-map-panel{position:relative;max-width:785px;margin:12px auto 16px;padding:10px 8px 9px;background:transparent;border:1px solid #f7d98b26;border-radius:15px;overflow:hidden}
+.world-map-panel{position:relative;max-width:785px;margin:12px auto 16px;padding:10px 8px 9px;background:transparent;border:1px solid #f7d98b26;border-radius:15px;overflow:visible;z-index:2}
 .world-map-svg{display:block;width:100%;height:auto;aspect-ratio:2/1;overflow:visible;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .world-map-land{fill:#a1b8d314;stroke:#e8d9ae80;stroke-width:.55;vector-effect:non-scaling-stroke;transition:fill .35s,stroke .35s}
 .world-map-land.is-lit{fill:#e7b951c9;stroke:#ffe6a4;stroke-width:.9;filter:drop-shadow(0 0 3px #ffc960b0);cursor:pointer}
@@ -590,6 +590,23 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 .world-map-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffd66f;box-shadow:0 0 7px #ffd66f;margin-right:5px}
 .world-map-source{font-size:9px;color:#ffedc5b3;margin:5px 0 0}
 .world-map-source a{color:inherit}
+.world-map-popover{position:absolute;z-index:12;left:8px;top:8px;width:min(300px,calc(100% - 12px));max-height:min(320px,70vh);display:flex;flex-direction:column;text-align:left;border:1px solid #efd59a;border-radius:13px;background:linear-gradient(145deg,#fff9ec,#f8eee2);color:#694b5a;box-shadow:0 10px 34px #0006;isolation:isolate}
+.world-map-popover:before{content:"";position:absolute;left:var(--arrow-left,50%);width:12px;height:12px;background:#fff9ec;border:solid #efd59a;border-width:1px 0 0 1px;transform:translateX(-50%) rotate(45deg);top:-7px;z-index:-1}
+.world-map-popover[data-side="above"]:before{top:auto;bottom:-7px;background:#f8eee2;transform:translateX(-50%) rotate(225deg)}
+.world-popup-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px 8px;border-bottom:1px solid #e6d3bf;flex-shrink:0;border-radius:13px 13px 0 0}
+.world-popup-head h3{font:700 15px/1.25 Georgia,serif;margin:0 0 3px;color:#895b70;overflow-wrap:anywhere}
+.world-popup-count{font:650 11px/1.5 system-ui,sans-serif;color:#a27a35;margin:0}
+.world-popup-close{flex-shrink:0;width:44px;height:44px;border:0;background:transparent;font-size:19px;color:#9c6579;border-radius:50%;cursor:pointer}
+.world-popup-close:hover,.world-popup-close:focus-visible{background:#e9d6d980;outline:none}
+.world-popup-wishes{overflow:auto;overscroll-behavior:contain;min-height:0;padding:0 10px 7px;scrollbar-width:thin;touch-action:pan-y}
+.world-popup-wish{display:block;width:100%;border:0;border-bottom:1px solid #e7d9cc;background:transparent;color:inherit;text-align:left;padding:10px 3px;cursor:pointer}
+.world-popup-wish:last-child{border-bottom:0}
+.world-popup-wish:hover,.world-popup-wish:focus-visible{background:#ecd8c84d;outline:none}
+.world-popup-wish strong{display:block;font:700 12px/1.35 system-ui,sans-serif;color:#895b70;overflow-wrap:anywhere}
+.world-popup-wish span{display:block;white-space:pre-wrap;font:13px/1.5 system-ui,sans-serif;margin-top:4px;overflow-wrap:anywhere;color:#624c55}
+.world-popup-wish small{display:block;font:10px/1.4 system-ui,sans-serif;color:#aa7f54;margin-top:5px}
+@media(max-width:600px){.world-map-popover{width:min(280px,calc(100% - 10px));max-height:min(300px,68vh)}.world-popup-head h3{font-size:14px}.world-popup-wish{min-height:44px}}
+
 .world-map-retry{margin:7px auto 0;color:#ffedc5;border:1px solid #f7d98b55;background:#ffffff10;padding:7px 12px;font-size:11px;border-radius:20px}
 @media(prefers-reduced-motion:reduce){.world-map-spark{animation:none}.world-map-land{transition:none}}
 @media(max-width:600px){.world-map-panel{padding:6px 4px;margin:10px auto 13px}.world-map-info{font-size:11px}.world-map-legend{font-size:9px}}
@@ -649,7 +666,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 @keyframes makeWishTail{0%{transform:scaleX(.03);opacity:0}24%{transform:scaleX(.74);opacity:.85}51%{transform:scaleX(1);opacity:1}78%{transform:scaleX(.83);opacity:.55}100%{transform:scaleX(.32);opacity:0}}
 @media(prefers-reduced-motion:reduce){.make-wish-meteor{display:none}}
 </style></head>
-<body data-wish-card-version="24">
+<body data-wish-card-version="25">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div id="makeWishStars" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
@@ -701,10 +718,14 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
   <div class="eyebrow">✦ LOVE KNOWS NO BORDERS ✦</div>
   <h2 id="worldLoveTitle">Love Around the World</h2>
   <p class="world-sub">Different places, different languages, one love for Cooheart.</p>
-  <div class="world-map-panel">
+  <div class="world-map-panel" id="worldMapPanel">
    <svg id="worldMapSvg" class="world-map-svg" viewBox="0 0 800 400" role="group" aria-label="World map showing countries and regions with Christmas wishes">
     <rect width="800" height="400" fill="transparent" pointer-events="all" aria-hidden="true"></rect><g id="worldMapCountries"></g><g id="worldMapLights"></g>
    </svg>
+   <div id="worldMapPopover" class="world-map-popover hidden" role="region" aria-labelledby="worldPopupTitle">
+    <div class="world-popup-head"><div><h3 id="worldPopupTitle"></h3><p class="world-popup-count" id="worldPopupCount"></p></div><button id="worldPopupClose" type="button" class="world-popup-close" aria-label="Close country wishes">×</button></div>
+    <div id="worldPopupWishes" class="world-popup-wishes"></div>
+   </div>
    <p id="worldMapInfo" class="world-map-info" role="status">Loading the world map...</p>
    <button id="worldMapRetry" class="world-map-retry hidden" type="button">Retry map</button>
    <p class="world-map-legend"><i></i> A country lights up when a little wish arrives. Lights represent countries, not exact locations.</p>
@@ -861,12 +882,75 @@ function worldMapShowInfo(code){
  info.classList.toggle('is-selected',valid);
  info.textContent=valid?worldMapText(code):worldMapEntries.length?'Tap a glowing light or a country below to see its wishes.':'The world is waiting for its first little light. ♡';
 }
-function worldMapSelect(code){
+let worldMapPopupCode=null,worldMapPopupAnchor=null;
+function worldMapPopupClose(){
+ worldMapPopupCode=null;worldMapPopupAnchor=null;
+ $('worldMapPopover').classList.add('hidden');
+}
+function worldMapPopupPosition(){
+ if(!worldMapPopupCode)return;
+ const popup=$('worldMapPopover'),panel=$('worldMapPanel'),svg=$('worldMapSvg');
+ if(popup.classList.contains('hidden'))return;
+ const box=panel.getBoundingClientRect(),map=svg.getBoundingClientRect();
+ let screenX=map.left+map.width/2,screenY=map.top+map.height/2;
+ if(worldMapPopupAnchor){
+  screenX=map.left+worldMapPopupAnchor[0]*map.width;screenY=map.top+worldMapPopupAnchor[1]*map.height;
+ }else{
+  const a=worldMapAnchors.get(worldMapPopupCode),matrix=svg.getScreenCTM();
+  if(a&&matrix){const point=svg.createSVGPoint();point.x=a[0];point.y=a[1];const screen=point.matrixTransform(matrix);screenX=screen.x;screenY=screen.y}
+ }
+ const width=popup.offsetWidth,height=popup.offsetHeight;
+ const x=screenX-box.left,y=screenY-box.top;
+ const left=Math.max(5,Math.min(x-width/2,box.width-width-5));
+ const above=screenY+height+18>window.innerHeight&&screenY>height+18;
+ let top=above?y-height-13:y+13;
+ top=Math.max(8-box.top,Math.min(top,window.innerHeight-8-box.top-height));
+ popup.style.left=left+'px';popup.style.top=top+'px';
+ popup.dataset.side=above?'above':'below';
+ popup.style.setProperty('--arrow-left',Math.max(15,Math.min(width-15,x-left))+'px');
+}
+function worldMapPopupRefresh(){
+ if(!worldMapPopupCode)return;
+ const code=worldMapPopupCode;
+ const wishes=ornaments.filter(o=>validCountry(o.country_code)===code);
+ if(!wishes.length){worldMapPopupClose();return}
+ $('worldPopupTitle').textContent=countryLabel(code);
+ $('worldPopupCount').textContent=wishes.length.toLocaleString('en-US')+' '+(wishes.length===1?'little wish':'little wishes')+' ♡';
+ const list=$('worldPopupWishes'),scroll=list.scrollTop;
+ list.replaceChildren();
+ for(const o of wishes){
+  const row=document.createElement('button');row.type='button';row.className='world-popup-wish';
+  const name=document.createElement('strong');name.textContent=o.nickname||'A little love';
+  const msg=document.createElement('span');msg.textContent=(o.message||'').trim()||'A little photo wish ♡';
+  row.append(name,msg);
+  if(o.image_path){const photo=document.createElement('small');photo.textContent='View attached photo ↗';row.appendChild(photo)}
+  row.addEventListener('click',()=>{worldMapPopupClose();showDetail(o)});
+  list.appendChild(row);
+ }
+ list.scrollTop=scroll;worldMapPopupPosition();
+}
+function worldMapPopupOpen(code,event=null){
+ worldMapPopupCode=code;worldMapPopupAnchor=null;
+ const svg=$('worldMapSvg'),r=svg.getBoundingClientRect();
+ if(event&&event.detail!==0&&Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)&&r.width&&r.height){
+  worldMapPopupAnchor=[(event.clientX-r.left)/r.width,(event.clientY-r.top)/r.height];
+ }
+ $('worldMapPopover').classList.remove('hidden');
+ $('worldPopupWishes').scrollTop=0;worldMapPopupRefresh();
+}
+$('worldPopupClose').addEventListener('click',worldMapPopupClose);
+document.addEventListener('click',event=>{
+ if(worldMapPopupCode&&!$('worldMapPopover').contains(event.target)&&!$('worldMapSvg').contains(event.target)&&!$('worldCountryList').contains(event.target))worldMapPopupClose();
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&worldMapPopupCode)worldMapPopupClose()});
+window.addEventListener('resize',worldMapPopupPosition,{passive:true});
+function worldMapSelect(code,openPopup=false,event=null){
  if(!worldMapEntries.some(entry=>entry[0]===code))return;
  worldMapSelected=code;
  for(const [country,shapes] of worldMapShapes)for(const shape of shapes)shape.classList.toggle('is-selected',country===code);
  for(const row of $('worldCountryList').querySelectorAll('[data-country-code]'))row.setAttribute('aria-pressed',String(row.dataset.countryCode===code));
  worldMapShowInfo(code);
+ if(openPopup)worldMapPopupOpen(code,event);
 }
 function worldMapDefault(){
  if(worldMapSelected&&!worldMapEntries.some(entry=>entry[0]===worldMapSelected))worldMapSelected=null;
@@ -890,11 +974,12 @@ function worldMapTap(event){
   const distance=Math.hypot(event.clientX-screen.x,event.clientY-screen.y);
   if(distance<best){nearest=code;best=distance}
  }
- if(nearest)worldMapSelect(nearest);
+ if(nearest)worldMapSelect(nearest,true,event);
 }
 $('worldMapSvg').addEventListener('click',worldMapTap);
 function worldMapApply(entries){
  worldMapEntries=entries;
+ if(worldMapPopupCode)worldMapPopupRefresh();
  if(!worldMapReady)return;
  const active=new Map(entries);
  for(const [code,shapes] of worldMapShapes){
@@ -912,8 +997,8 @@ function worldMapApply(entries){
   const dot=worldMapMake('circle',{cx:anchor[0].toFixed(2),cy:anchor[1].toFixed(2),r:Math.min(7.5,4.5+Math.log10(count+1)),class:'world-map-spark','aria-hidden':'true'});
   dot.addEventListener('pointerenter',event=>worldMapHover(event,code));
   dot.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch')worldMapDefault()});
-  dot.addEventListener('click',event=>{event.stopPropagation();worldMapSelect(code)});
-  if(!worldMapShapes.has(code)){dot.removeAttribute('aria-hidden');dot.setAttribute('tabindex','0');dot.setAttribute('role','button');dot.setAttribute('aria-label',worldMapText(code));dot.addEventListener('focus',()=>worldMapSelect(code));dot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();worldMapSelect(code)}})}
+  dot.addEventListener('click',event=>{event.stopPropagation();worldMapSelect(code,true,event)});
+  if(!worldMapShapes.has(code)){dot.removeAttribute('aria-hidden');dot.setAttribute('tabindex','0');dot.setAttribute('role','button');dot.setAttribute('aria-label',worldMapText(code));dot.addEventListener('focus',()=>worldMapSelect(code));dot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();worldMapSelect(code,true)}})}
   lights.appendChild(dot);
  }
  const missing=entries.filter(([code])=>!worldMapAnchors.has(code)&&!worldMapShapes.has(code)).map(([code])=>countryName(code));
@@ -947,8 +1032,8 @@ function worldMapBuild(topology,d3,topojson){
    shape.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch')worldMapDefault()});
    shape.addEventListener('focus',()=>worldMapSelect(code));
    shape.addEventListener('blur',worldMapDefault);
-   shape.addEventListener('click',event=>{if(worldMapEntries.some(e=>e[0]===code)){event.stopPropagation();worldMapSelect(code)}});
-   shape.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();worldMapSelect(code)}});
+   shape.addEventListener('click',event=>{if(worldMapEntries.some(e=>e[0]===code)){event.stopPropagation();worldMapSelect(code,true,event)}});
+   shape.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();worldMapSelect(code,true)}});
   }
   layer.appendChild(shape);
  }
@@ -995,7 +1080,7 @@ function renderWorldLove(){
  $('worldWishCount').textContent=total.toLocaleString('en-US');
  const list=$('worldCountryList');list.replaceChildren();
  for(const [code,n] of entries){
-  const row=document.createElement('button');row.type='button';row.className='world-country';row.dataset.countryCode=code;row.setAttribute('aria-pressed',String(worldMapSelected===code));row.addEventListener('click',()=>worldMapSelect(code));
+  const row=document.createElement('button');row.type='button';row.className='world-country';row.dataset.countryCode=code;row.setAttribute('aria-pressed',String(worldMapSelected===code));row.addEventListener('click',()=>{$('worldMapSvg').scrollIntoView({block:'nearest',behavior:'instant'});worldMapSelect(code,true)});
   const name=document.createElement('span');name.textContent=countryLabel(code);
   const count=document.createElement('b');count.textContent=n.toLocaleString('en-US')+' ♡';
   row.append(name,count);list.appendChild(row);
