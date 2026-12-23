@@ -573,13 +573,19 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 @media(max-width:600px){.world-love{margin:16px auto 20px;padding:16px 12px}.world-country-list{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}.world-country{padding:8px;font-size:11px}.world-stat strong{font-size:24px}}
 /* A real-data world map: only countries with a recorded wish light up. */
 .world-map-panel{position:relative;max-width:785px;margin:12px auto 16px;padding:10px 8px 9px;background:transparent;border:1px solid #f7d98b26;border-radius:15px;overflow:hidden}
-.world-map-svg{display:block;width:100%;height:auto;aspect-ratio:2/1;overflow:visible}
+.world-map-svg{display:block;width:100%;height:auto;aspect-ratio:2/1;overflow:visible;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .world-map-land{fill:#a1b8d314;stroke:#e8d9ae80;stroke-width:.55;vector-effect:non-scaling-stroke;transition:fill .35s,stroke .35s}
 .world-map-land.is-lit{fill:#e7b951c9;stroke:#ffe6a4;stroke-width:.9;filter:drop-shadow(0 0 3px #ffc960b0);cursor:pointer}
 .world-map-land.is-lit:focus-visible,.world-map-land.is-lit:hover{fill:#fff0bb;stroke:#fff;outline:none}
 .world-map-spark{fill:#fff7c8;stroke:#ffe3a0;stroke-width:.75;filter:drop-shadow(0 0 4px #ffd46e) drop-shadow(0 0 6px #ffb843);animation:worldMapGlow 2.4s ease-in-out infinite;cursor:pointer;transform-box:fill-box;transform-origin:center}
 @keyframes worldMapGlow{0%,100%{opacity:.78;transform:scale(.86)}50%{opacity:1;transform:scale(1.18)}}
-.world-map-info{min-height:19px;font-size:12px;color:#ffe6ac;margin:3px 0 0;text-shadow:0 1px 4px #000b;line-height:1.5}
+.world-map-info{display:grid;place-items:center;min-height:44px;font-size:12px;color:#ffe6ac;margin:3px 0 0;padding:6px 10px;text-shadow:0 1px 4px #000b;line-height:1.5;border:1px solid transparent;border-radius:10px}
+.world-map-info.is-selected{font-size:16px;font-weight:750;color:#fff2c7;background:#1420396b;border-color:#f8d98a75;box-shadow:0 0 12px #f7d98b20}
+.world-map-land.is-selected{fill:#ffdf86;stroke:#fff1c7;stroke-width:1.25}
+.world-country{color:inherit;text-align:left;width:100%;min-height:44px;cursor:pointer}
+.world-country:hover,.world-country:focus-visible,.world-country[aria-pressed="true"]{background:#f5cc6333;border-color:#f7d98b99}
+@media(max-width:600px){.world-map-info.is-selected{font-size:15px}}
+
 .world-map-legend{font-size:10px;color:#fff0cf;margin:6px 0 0;line-height:1.4}
 .world-map-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffd66f;box-shadow:0 0 7px #ffd66f;margin-right:5px}
 .world-map-source{font-size:9px;color:#ffedc5b3;margin:5px 0 0}
@@ -643,7 +649,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
 @keyframes makeWishTail{0%{transform:scaleX(.03);opacity:0}24%{transform:scaleX(.74);opacity:.85}51%{transform:scaleX(1);opacity:1}78%{transform:scaleX(.83);opacity:.55}100%{transform:scaleX(.32);opacity:0}}
 @media(prefers-reduced-motion:reduce){.make-wish-meteor{display:none}}
 </style></head>
-<body data-wish-card-version="23">
+<body data-wish-card-version="24">
 <div id="shootingStarsLayer" aria-hidden="true"></div>
 <div id="makeWishStars" aria-hidden="true"></div>
 <div class="site-bg" id="siteBg"></div><div class="site-overlay" id="siteOverlay"></div><div class="snow" id="snow"></div>
@@ -697,7 +703,7 @@ content="https://pcn7.github.io/cooheart-christmas/share-preview-v2.jpg">
   <p class="world-sub">Different places, different languages, one love for Cooheart.</p>
   <div class="world-map-panel">
    <svg id="worldMapSvg" class="world-map-svg" viewBox="0 0 800 400" role="group" aria-label="World map showing countries and regions with Christmas wishes">
-    <g id="worldMapCountries"></g><g id="worldMapLights"></g>
+    <rect width="800" height="400" fill="transparent" pointer-events="all" aria-hidden="true"></rect><g id="worldMapCountries"></g><g id="worldMapLights"></g>
    </svg>
    <p id="worldMapInfo" class="world-map-info" role="status">Loading the world map...</p>
    <button id="worldMapRetry" class="world-map-retry hidden" type="button">Retry map</button>
@@ -849,14 +855,44 @@ function worldMapText(code){
  const count=worldMapEntries.find(entry=>entry[0]===code)?.[1]||0;
  return count?countryLabel(code)+' · '+count.toLocaleString('en-US')+' '+(count===1?'wish':'wishes')+' ♡':'Every light is a little wish. ♡';
 }
+function worldMapShowInfo(code){
+ const valid=worldMapEntries.some(entry=>entry[0]===code);
+ const info=$('worldMapInfo');
+ info.classList.toggle('is-selected',valid);
+ info.textContent=valid?worldMapText(code):worldMapEntries.length?'Tap a glowing light or a country below to see its wishes.':'The world is waiting for its first little light. ♡';
+}
 function worldMapSelect(code){
+ if(!worldMapEntries.some(entry=>entry[0]===code))return;
  worldMapSelected=code;
- $('worldMapInfo').textContent=worldMapText(code);
+ for(const [country,shapes] of worldMapShapes)for(const shape of shapes)shape.classList.toggle('is-selected',country===code);
+ for(const row of $('worldCountryList').querySelectorAll('[data-country-code]'))row.setAttribute('aria-pressed',String(row.dataset.countryCode===code));
+ worldMapShowInfo(code);
 }
 function worldMapDefault(){
- worldMapSelected=null;
- $('worldMapInfo').textContent=worldMapEntries.length?'Tap or hover over a glowing country to see its wishes.':'The world is waiting for its first little light. ♡';
+ if(worldMapSelected&&!worldMapEntries.some(entry=>entry[0]===worldMapSelected))worldMapSelected=null;
+ worldMapShowInfo(worldMapSelected);
 }
+function worldMapHover(event,code){
+ if(event.pointerType!=='touch'&&worldMapEntries.some(entry=>entry[0]===code))worldMapShowInfo(code);
+}
+// Resolve taps in screen pixels, not tiny SVG units. Use the nearest
+// glowing marker within a 60px-wide target on touch devices.
+function worldMapTap(event){
+ if(!worldMapReady)return;
+ const svg=$('worldMapSvg'),matrix=svg.getScreenCTM();
+ if(!matrix)return;
+ const radius=matchMedia('(pointer: coarse)').matches||window.innerWidth<=600?32:23;
+ let nearest=null,best=radius;
+ for(const [code] of worldMapEntries){
+  const anchor=worldMapAnchors.get(code);if(!anchor)continue;
+  const point=svg.createSVGPoint();point.x=anchor[0];point.y=anchor[1];
+  const screen=point.matrixTransform(matrix);
+  const distance=Math.hypot(event.clientX-screen.x,event.clientY-screen.y);
+  if(distance<best){nearest=code;best=distance}
+ }
+ if(nearest)worldMapSelect(nearest);
+}
+$('worldMapSvg').addEventListener('click',worldMapTap);
 function worldMapApply(entries){
  worldMapEntries=entries;
  if(!worldMapReady)return;
@@ -864,7 +900,7 @@ function worldMapApply(entries){
  for(const [code,shapes] of worldMapShapes){
   const count=active.get(code)||0;
   for(const shape of shapes){
-   shape.classList.toggle('is-lit',count>0);
+   shape.classList.toggle('is-lit',count>0);shape.classList.toggle('is-selected',count>0&&worldMapSelected===code);
    if(count){shape.setAttribute('tabindex','0');shape.setAttribute('role','button');shape.setAttribute('aria-label',worldMapText(code))}
    else{shape.removeAttribute('tabindex');shape.removeAttribute('role');shape.removeAttribute('aria-label')}
   }
@@ -873,10 +909,10 @@ function worldMapApply(entries){
  for(const [code,count] of entries){
   const anchor=worldMapAnchors.get(code);
   if(!anchor)continue;
-  const dot=worldMapMake('circle',{cx:anchor[0].toFixed(2),cy:anchor[1].toFixed(2),r:Math.min(5.5,3+Math.log10(count+1)),class:'world-map-spark','aria-hidden':'true'});
-  dot.addEventListener('pointerenter',()=>worldMapSelect(code));
-  dot.addEventListener('pointerleave',worldMapDefault);
-  dot.addEventListener('click',()=>worldMapSelect(code));
+  const dot=worldMapMake('circle',{cx:anchor[0].toFixed(2),cy:anchor[1].toFixed(2),r:Math.min(7.5,4.5+Math.log10(count+1)),class:'world-map-spark','aria-hidden':'true'});
+  dot.addEventListener('pointerenter',event=>worldMapHover(event,code));
+  dot.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch')worldMapDefault()});
+  dot.addEventListener('click',event=>{event.stopPropagation();worldMapSelect(code)});
   if(!worldMapShapes.has(code)){dot.removeAttribute('aria-hidden');dot.setAttribute('tabindex','0');dot.setAttribute('role','button');dot.setAttribute('aria-label',worldMapText(code));dot.addEventListener('focus',()=>worldMapSelect(code));dot.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();worldMapSelect(code)}})}
   lights.appendChild(dot);
  }
@@ -907,11 +943,11 @@ function worldMapBuild(topology,d3,topojson){
     const center=path.centroid(main);
     if(center.every(Number.isFinite))worldMapAnchors.set(code,center);
    }
-   shape.addEventListener('pointerenter',()=>{if(worldMapEntries.some(e=>e[0]===code))worldMapSelect(code)});
-   shape.addEventListener('pointerleave',worldMapDefault);
+   shape.addEventListener('pointerenter',event=>worldMapHover(event,code));
+   shape.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch')worldMapDefault()});
    shape.addEventListener('focus',()=>worldMapSelect(code));
    shape.addEventListener('blur',worldMapDefault);
-   shape.addEventListener('click',()=>{if(worldMapEntries.some(e=>e[0]===code))worldMapSelect(code)});
+   shape.addEventListener('click',event=>{if(worldMapEntries.some(e=>e[0]===code)){event.stopPropagation();worldMapSelect(code)}});
    shape.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();worldMapSelect(code)}});
   }
   layer.appendChild(shape);
@@ -959,7 +995,7 @@ function renderWorldLove(){
  $('worldWishCount').textContent=total.toLocaleString('en-US');
  const list=$('worldCountryList');list.replaceChildren();
  for(const [code,n] of entries){
-  const row=document.createElement('div');row.className='world-country';
+  const row=document.createElement('button');row.type='button';row.className='world-country';row.dataset.countryCode=code;row.setAttribute('aria-pressed',String(worldMapSelected===code));row.addEventListener('click',()=>worldMapSelect(code));
   const name=document.createElement('span');name.textContent=countryLabel(code);
   const count=document.createElement('b');count.textContent=n.toLocaleString('en-US')+' ♡';
   row.append(name,count);list.appendChild(row);
